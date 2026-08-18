@@ -1,0 +1,327 @@
+[
+  {
+    "id": "hashmap-01",
+    "pack": "hashmap",
+    "title": "Two Sum",
+    "family": "hash",
+    "difficulty": 1,
+    "order": 1,
+    "brief": "Return indices of the two numbers adding to target.",
+    "constraints": ["Exactly one valid answer exists", "Same element may not be reused"],
+    "skeleton": "def solve(nums, target):\n    seen = HashMap()\n    for i in range(len(nums)):\n        n = nums.get(i)\n        {{lookup}}\n        {{store}}\n    return []",
+    "slots": [
+      {
+        "id": "lookup",
+        "label": "Check for the partner",
+        "candidates": [
+          {
+            "id": "a",
+            "code": "if seen.has(target - n):\n            return [seen.get(target - n), i]",
+            "note": "O(1) lookup — the complement is either stored or it isn't."
+          },
+          {
+            "id": "b",
+            "code": "for j in range(i):\n            if nums.get(j) == target - n:\n                return [j, i]",
+            "note": "Correct, but re-scans everything before i. That's the redundancy."
+          }
+        ],
+        "correct": ["a", "b"],
+        "optimal": "a"
+      },
+      {
+        "id": "store",
+        "label": "Remember this value",
+        "candidates": [
+          { "id": "a", "code": "seen.set(n, i)", "note": "Value to index." },
+          { "id": "b", "code": "seen.set(i, n)", "note": "Wrong direction — you can't look up by value." },
+          { "id": "c", "code": "pass", "note": "Nothing stored, so nothing to find later." }
+        ],
+        "correct": ["a"],
+        "optimal": "a"
+      }
+    ],
+    "tests": [
+      { "args": [[2, 7, 11, 15], 9], "expect": [0, 1] },
+      { "args": [[3, 2, 4], 6], "expect": [1, 2] },
+      { "args": [[3, 3], 6], "expect": [0, 1] }
+    ],
+    "scaling": {
+      "generator": "import random\nrandom.seed(42)\nvals = random.sample(range(0, n * 10000), n)\ntarget = vals[0] + vals[-1]\nargs = [vals, target]",
+      "sizes": [50, 100, 200, 400, 800]
+    },
+    "par": { "time": "O(n)", "space": "O(n)" },
+    "hints": [
+      "What is the brute force doing more than once?",
+      "The inner scan re-walks elements the outer loop already visited.",
+      "If you stored each value as you passed it, finding the complement is a lookup, not a search."
+    ],
+    "teaches": {
+      "title": "Search becomes lookup",
+      "body": "The hash map converted a repeated search into a lookup. This single move underlies more interview solutions than any other idea. Whenever an inner loop is looking for something, ask whether you could have stored it."
+    }
+  },
+  {
+    "id": "hashmap-02",
+    "pack": "hashmap",
+    "title": "Contains Duplicate",
+    "family": "hash",
+    "difficulty": 1,
+    "order": 2,
+    "brief": "Return true if any value appears at least twice in the list.",
+    "constraints": ["List may be empty", "Order does not matter"],
+    "skeleton": "def solve(nums):\n    seen = HashSet()\n    for i in range(len(nums)):\n        n = nums.get(i)\n        {{check}}\n        {{record}}\n    return False",
+    "slots": [
+      {
+        "id": "check",
+        "label": "Have we seen this before?",
+        "candidates": [
+          {
+            "id": "a",
+            "code": "if seen.has(n):\n            return True",
+            "note": "O(1) membership check against everything seen so far."
+          },
+          {
+            "id": "b",
+            "code": "for j in range(i):\n            if nums.get(j) == n:\n                return True",
+            "note": "Correct, but re-walks every earlier element for every i."
+          }
+        ],
+        "correct": ["a", "b"],
+        "optimal": "a"
+      },
+      {
+        "id": "record",
+        "label": "Remember this value",
+        "candidates": [
+          { "id": "a", "code": "seen.add(n)", "note": "So future lookups can find it." },
+          { "id": "b", "code": "pass", "note": "Nothing recorded — the check above finds nothing." }
+        ],
+        "correct": ["a"],
+        "optimal": "a"
+      }
+    ],
+    "tests": [
+      { "args": [[1, 2, 3, 1]], "expect": true },
+      { "args": [[1, 2, 3, 4]], "expect": false },
+      { "args": [[1, 1, 1, 3, 3, 4, 3, 2, 4, 2]], "expect": true },
+      { "args": [[]], "expect": false }
+    ],
+    "scaling": {
+      "generator": "import random\nrandom.seed(42)\nvals = list(range(n))\nrandom.shuffle(vals)\nargs = [vals]",
+      "sizes": [50, 100, 200, 400, 800]
+    },
+    "par": { "time": "O(n)", "space": "O(n)" },
+    "hints": [
+      "You need to know, for each value, whether you've encountered it already.",
+      "A rescan asks the same question about the same earlier values, over and over.",
+      "A set answers 'have I seen this?' in one step, no matter how many values it holds."
+    ],
+    "teaches": {
+      "title": "A set is memory, not storage",
+      "body": "A set doesn't hold your data for later retrieval — it only remembers what it's seen, so it can answer one question fast: has this happened before? That narrower job is exactly what makes the O(1) check possible."
+    }
+  },
+  {
+    "id": "hashmap-03",
+    "pack": "hashmap",
+    "title": "Valid Anagram",
+    "family": "hash",
+    "difficulty": 2,
+    "order": 3,
+    "brief": "Return true if t is an anagram of s — same letters, same counts.",
+    "constraints": ["Lowercase English letters only", "Different lengths can never be anagrams"],
+    "skeleton": "def solve(s, t):\n    if len(s) != len(t):\n        return False\n    counts = HashMap()\n    for i in range(len(s)):\n        c = s[i]\n        {{count}}\n    for i in range(len(t)):\n        c = t[i]\n        {{compare}}\n    return True",
+    "slots": [
+      {
+        "id": "count",
+        "label": "Tally the letters in s",
+        "candidates": [
+          { "id": "a", "code": "counts.set(c, counts.get(c, 0) + 1)", "note": "Add one to this letter's running count." },
+          { "id": "b", "code": "counts.set(c, 1)", "note": "Overwrites the count instead of adding to it." }
+        ],
+        "correct": ["a"],
+        "optimal": "a"
+      },
+      {
+        "id": "compare",
+        "label": "Spend the letters in t",
+        "candidates": [
+          {
+            "id": "a",
+            "code": "cnt = counts.get(c, 0)\n        if cnt == 0:\n            return False\n        counts.set(c, cnt - 1)",
+            "note": "Fails the moment a letter is used more than s provides."
+          },
+          {
+            "id": "b",
+            "code": "if not counts.has(c):\n            return False",
+            "note": "Only checks which letters appear, not how many times."
+          }
+        ],
+        "correct": ["a"],
+        "optimal": "a"
+      }
+    ],
+    "tests": [
+      { "args": ["anagram", "nagaram"], "expect": true },
+      { "args": ["rat", "car"], "expect": false },
+      { "args": ["aab", "aba"], "expect": true },
+      { "args": ["ab", "aa"], "expect": false }
+    ],
+    "scaling": {
+      "generator": "import random\nrandom.seed(42)\nletters = 'abcdefghijklmnopqrstuvwxyz'\nbase = [random.choice(letters) for _ in range(n)]\ns = ''.join(base)\nshuffled = base[:]\nrandom.shuffle(shuffled)\nt = ''.join(shuffled)\nargs = [s, t]",
+      "sizes": [50, 100, 200, 400, 800]
+    },
+    "par": { "time": "O(n)", "space": "O(1)" },
+    "hints": [
+      "You need to know how many of each letter appear, not just which letters appear.",
+      "Checking 'have I seen this letter' isn't the same as checking 'have I seen it exactly this many times.'",
+      "There are only 26 possible letters — however long the strings get, the map can't grow past that."
+    ],
+    "teaches": {
+      "title": "Space can be constant when the alphabet is",
+      "body": "The map's size is capped at 26 keys no matter how long s and t get, because the alphabet itself doesn't grow with n. Space complexity tracks what your data structure can hold, not how much input passed through it — a bounded key space means bounded space, even while you're doing O(n) work to fill it."
+    }
+  },
+  {
+    "id": "hashmap-04",
+    "pack": "hashmap",
+    "title": "Group Anagrams",
+    "family": "hash",
+    "difficulty": 2,
+    "order": 4,
+    "brief": "Group strings that are anagrams of each other.",
+    "constraints": ["Lowercase English letters only", "Preserve first-seen order of groups"],
+    "skeleton": "def solve(strs):\n    groups = HashMap()\n    order = Array([])\n    for i in range(len(strs)):\n        s = strs.get(i)\n        key = ''.join(sorted(s))\n        {{find}}\n        {{append}}\n    result = []\n    for i in range(len(order)):\n        result.append(order.get(i).to_list())\n    return result",
+    "slots": [
+      {
+        "id": "find",
+        "label": "Find or create this group's bucket",
+        "candidates": [
+          {
+            "id": "a",
+            "code": "if not groups.has(key):\n            groups.set(key, Array([]))\n            order.append(groups.get(key))",
+            "note": "Only creates a new bucket the first time a key is seen."
+          },
+          {
+            "id": "b",
+            "code": "groups.set(key, Array([]))\n        order.append(groups.get(key))",
+            "note": "Creates a brand new empty bucket every time, discarding earlier members."
+          }
+        ],
+        "correct": ["a"],
+        "optimal": "a"
+      },
+      {
+        "id": "append",
+        "label": "Add this string to its group",
+        "candidates": [
+          { "id": "a", "code": "groups.get(key).append(s)", "note": "Puts s in the bucket for its canonical key." },
+          { "id": "b", "code": "order.append(s)", "note": "Appends the raw string where a bucket was expected." }
+        ],
+        "correct": ["a"],
+        "optimal": "a"
+      }
+    ],
+    "tests": [
+      {
+        "args": [["eat", "tea", "tan", "ate", "nat", "bat"]],
+        "expect": [["eat", "tea", "ate"], ["tan", "nat"], ["bat"]]
+      },
+      { "args": [[""]], "expect": [[""]] },
+      { "args": [["a"]], "expect": [["a"]] }
+    ],
+    "scaling": {
+      "generator": "import random\nrandom.seed(42)\nletters = 'abcde'\nstrs = [''.join(random.choice(letters) for _ in range(5)) for _ in range(n)]\nargs = [strs]",
+      "sizes": [50, 100, 200, 400, 800]
+    },
+    "par": { "time": "O(n)", "space": "O(n)" },
+    "hints": [
+      "Anagrams share something structural even though they're spelled differently.",
+      "Two strings are anagrams exactly when their letters, sorted, match.",
+      "Once you have a canonical key, grouping is just: have I seen this key before?"
+    ],
+    "teaches": {
+      "title": "Choosing a canonical key",
+      "body": "Sorting each string into a canonical form turns 'is this an anagram of something I've seen?' into a single hash-map lookup. The insight isn't the hash map — it's realizing that unrelated-looking inputs can be mapped to an identical key. Once that's true, every grouping problem becomes a lookup problem."
+    }
+  },
+  {
+    "id": "hashmap-05",
+    "pack": "hashmap",
+    "title": "Longest Substring Without Repeating Characters",
+    "family": "window",
+    "difficulty": 3,
+    "order": 5,
+    "brief": "Return the length of the longest run with no repeated character.",
+    "constraints": ["Substring must be contiguous", "Empty input has answer 0"],
+    "skeleton": "def solve(chars):\n    seen = HashSet()\n    left = 0\n    best = 0\n    for right in range(len(chars)):\n        c = chars.get(right)\n        {{shrink}}\n        {{expand}}\n        {{update}}\n    return best",
+    "slots": [
+      {
+        "id": "shrink",
+        "label": "Shrink the window until the duplicate is gone",
+        "candidates": [
+          {
+            "id": "a",
+            "code": "while seen.has(c):\n            seen.remove(chars.get(left))\n            left += 1",
+            "note": "Removes from the left, one step at a time, until the duplicate is out."
+          },
+          {
+            "id": "b",
+            "code": "while seen.has(c):\n            for k in range(left, right):\n                seen.has(chars.get(k))\n            seen.remove(chars.get(left))\n            left += 1",
+            "note": "Re-checks the whole current window before doing the same removal."
+          }
+        ],
+        "correct": ["a", "b"],
+        "optimal": "a"
+      },
+      {
+        "id": "expand",
+        "label": "Add the new character to the window",
+        "candidates": [
+          { "id": "a", "code": "seen.add(c)", "note": "The window now includes position right." },
+          { "id": "b", "code": "pass", "note": "The window never actually registers this character." }
+        ],
+        "correct": ["a"],
+        "optimal": "a"
+      },
+      {
+        "id": "update",
+        "label": "Record the best length seen so far",
+        "candidates": [
+          {
+            "id": "a",
+            "code": "window = right - left + 1\n        if window > best:\n            best = window",
+            "note": "Keeps the best window size across the whole run."
+          },
+          {
+            "id": "b",
+            "code": "best = right - left + 1",
+            "note": "Overwrites best with only the current window size."
+          }
+        ],
+        "correct": ["a"],
+        "optimal": "a"
+      }
+    ],
+    "tests": [
+      { "args": [["a", "b", "c", "a", "b", "c", "b", "b"]], "expect": 3 },
+      { "args": [["b", "b", "b", "b", "b"]], "expect": 1 },
+      { "args": [["p", "w", "w", "k", "e", "w"]], "expect": 3 },
+      { "args": [["a", "b", "b", "a"]], "expect": 2 }
+    ],
+    "scaling": {
+      "generator": "import random\nrandom.seed(42)\nhalf = max(1, n // 2)\nblock = list(range(half))\nrandom.shuffle(block)\nchars = block + block\nargs = [chars]",
+      "sizes": [50, 100, 200, 400, 800]
+    },
+    "par": { "time": "O(n)", "space": "O(n)" },
+    "hints": [
+      "The inner loop looks like it could run n times for every one of the n outer steps.",
+      "Each character enters the window exactly once. How many times can it possibly leave?",
+      "Add up every shrink step across the whole run, not per character — what's the total?"
+    ],
+    "teaches": {
+      "title": "Amortization",
+      "body": "The inner while loop reads like O(n²): a loop inside a loop. But watch what actually happens across the whole run — each character enters the window exactly once and leaves it at most once. That's at most 2n operations total, not n². When cost is bounded per element rather than per step, the total stays linear even though any single step can look expensive on its own."
+    }
+  }
+]

@@ -1,0 +1,83 @@
+# BigO
+
+A mobile-first puzzle game where you fill in the blanks of real Python code and get scored on the **time and space complexity** of your solution — not just whether it runs.
+
+Correctness gates the score. Complexity determines it.
+
+## How it works
+
+1. Pick a level. You get a problem and a Python skeleton with empty slots.
+2. Tap a slot, choose a code fragment from the bottom sheet, repeat until every slot is filled.
+3. Hit **Run**. The engine:
+   - Substitutes your choices into the skeleton
+   - Runs correctness tests — fail here and you score zero, no matter how fast the code looks
+   - Re-runs your solution at increasing input sizes (n = 50, 100, 200, 400, 800) against instrumented data structures that count every operation
+   - Fits the operation counts to a growth curve (O(1), O(log n), O(n), O(n log n), O(n²), O(n³), O(2^n)) via least-squares
+   - Compares the result to the level's par and awards 1–3 stars
+4. The result screen shows the actual operation counts and the fitted curve — not just a grade. That table is the point of the game.
+
+The mechanic the whole project is built to protect: **amortized analysis**. A sliding window with an inner `while` loop looks O(n²) to anyone reading it. The counter proves it's closer to O(n), because each element enters and leaves the window at most once. Level 5 (Longest Substring Without Repeating Characters) is built specifically to land that surprise — see it for yourself by picking the naive "re-check the whole window" distractor and comparing its growth curve to the optimal one.
+
+## Why real Python, not a mock interpreter
+
+Every submission runs in [Pyodide](https://pyodide.org/) (CPython compiled to WebAssembly) inside a Web Worker. That means:
+
+- Correctness is judged by actually executing the code, not pattern-matching it.
+- A player's infinite loop can't freeze the app — the worker is killed and respawned after a 5-second timeout, and you get a plain-language message instead of a stack trace.
+- The complexity measurement is deterministic: instrumented data structures (`HashMap`, `HashSet`, `Array`, `Stack`, `Deque`, `Heap`) count every operation they perform, so the same submission produces the same operation counts on every device — no wall-clock timing noise.
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Framework | Vue 3 (`<script setup>`, Composition API) |
+| State | Pinia |
+| Build | Vite |
+| Styling | Tailwind CSS v4 |
+| Python runtime | Pyodide, in a Web Worker |
+| Persistence | IndexedDB (`idb-keyval`) for stars and unlocks |
+| Content | JSON level packs, validated against a schema at load time |
+| Offline caching | A service worker caches the Pyodide bundle so the second load is fast |
+
+## Project layout
+
+```
+public/levels/          JSON level packs, fetched at runtime (manifest.json + one file per pack)
+src/
+  workers/               Pyodide worker: init / run / timeout / respawn protocol
+  python/                runtime.py (instrumented structures + operation counter)
+                          harness.py (correctness tests + scaling runner)
+  lib/                    classify.js (growth-curve fitting), template.js (slot substitution),
+                          levelSchema.js (level JSON schema)
+  composables/            usePyodide, useLevel, useScoring
+  stores/                 session.js (current run), progress.js (stars/unlocks)
+  components/             CodeCard, SlotChip, CandidateSheet, ResultPanel,
+                          ComplexityBadge, GrowthChart, HintLadder
+  views/                  HomeView, LevelSelectView, LevelView
+```
+
+## Adding a level
+
+Levels are pure JSON — no code changes required. Add an entry to `public/levels/hashmap.json` (or a new pack file, registered in `public/levels/manifest.json`), matching the schema in `src/lib/levelSchema.js`. Each level needs:
+
+- A `skeleton` with `{{slot_id}}` markers
+- One or more `slots`, each with `candidates` (code fragments). **Distractors should be correct-but-slow, not just wrong** — a candidate that fails outright teaches nothing about complexity.
+- `tests` for correctness gating
+- A `scaling.generator` (a Python snippet that builds `args` for a given `n`) — designed so the *optimal* solution never gets lucky early exits, or the growth curve will be noisy
+- `par.time` / `par.space`, using one of the canonical complexity strings from `src/lib/classify.js`
+- `hints` (revealed one at a time) and a `teaches` card (title + body) shown after the result
+
+The level loader validates every level against the schema and a few semantic rules (marker/slot consistency, canonical par strings) and fails loudly in dev if something's off.
+
+## Running it locally
+
+```bash
+npm install
+npm run dev
+```
+
+First load fetches the Pyodide runtime (~10 MB) from a CDN; the service worker caches it, so subsequent loads are fast. Build for production with `npm run build`.
+
+## Current scope (v1)
+
+One level pack (`hashmap`), five levels: Two Sum, Contains Duplicate, Valid Anagram, Group Anagrams, and Longest Substring Without Repeating Characters. Slot-filling only — no free-form code editing yet (editable code would bypass the instrumented structures the whole scoring model depends on). See `public/levels/hashmap.json` for the level content and `src/python/runtime.py` for the instrumented structures each level is built on.

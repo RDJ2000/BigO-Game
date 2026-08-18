@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "packs": [
+    { "id": "hashmap", "title": "Memory", "file": "hashmap.json", "order": 1 }
+  ]
+}
