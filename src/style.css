@@ -49,6 +49,46 @@
     outline-offset: 2px;
   }
 
+  /* Native range inputs render a thin track by default, well under the
+     44px touch target floor. Keep the visual line thin but make the
+     element's own hit area (not just the thumb) the full 44px. */
+  input[type="range"] {
+    height: 44px;
+    background: transparent;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px;
+    background: var(--color-border);
+    border-radius: 2px;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    margin-top: -8px;
+    height: 20px;
+    width: 20px;
+    border-radius: 50%;
+    background: var(--color-accent);
+  }
+  input[type="range"]::-moz-range-track {
+    height: 4px;
+    background: var(--color-border);
+    border-radius: 2px;
+  }
+  input[type="range"]::-moz-range-thumb {
+    height: 20px;
+    width: 20px;
+    border: none;
+    border-radius: 50%;
+    background: var(--color-accent);
+  }
+  input[type="range"]:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.001ms !important;

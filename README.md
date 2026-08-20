@@ -15,7 +15,7 @@ Correctness gates the score. Complexity determines it.
    - Fits the operation counts to a growth curve (O(1), O(log n), O(n), O(n log n), O(n²), O(n³), O(2^n)) via least-squares
    - Compares the result to the level's par and awards 1–3 stars
 4. The result screen shows the actual operation counts and the fitted curve — not just a grade. That table is the point of the game.
-5. Below the growth chart, **Watch it run** replays the same submission as a circuit: a pulse travels between node blocks — one per data structure your code created (`HashMap #1`, `Array #1`, ...) — lighting each one up as it's touched, in the exact order the operations actually happened. Play/pause it, or drag the scrubber to step through by hand.
+5. Below the growth chart, **Watch it run** replays the submission as actual memory: an `Array #1` box with real indexed cells, a `HashMap #1` box with real key → value rows, a `Stack #1` growing and shrinking — not abstract counters, the literal contents of the structures your code built, updating live as playback advances through the real sequence of operations. Play/pause it, or drag the scrubber to step through by hand.
 
 The mechanic the whole project is built to protect: **amortized analysis**. A sliding window with an inner `while` loop looks O(n²) to anyone reading it. The counter proves it's closer to O(n), because each element enters and leaves the window at most once. Level 5 (Longest Substring Without Repeating Characters) is built specifically to land that surprise — see it for yourself by picking the naive "re-check the whole window" distractor and comparing its growth curve to the optimal one.
 
@@ -26,7 +26,7 @@ Every submission runs in [Pyodide](https://pyodide.org/) (CPython compiled to We
 - Correctness is judged by actually executing the code, not pattern-matching it.
 - A player's infinite loop can't freeze the app — the worker is killed and respawned after a 5-second timeout, and you get a plain-language message instead of a stack trace.
 - The complexity measurement is deterministic: instrumented data structures (`HashMap`, `HashSet`, `Array`, `Stack`, `Deque`, `Heap`) count every operation they perform, so the same submission produces the same operation counts on every device — no wall-clock timing noise.
-- The same instrumentation doubles as a trace: every call also gets tagged with `{struct, op}` in a chronological log (`Counter.trace`), which is what the circuit-reveal animation replays. Scoring uses the weighted op count; the reveal uses the raw call sequence — they're computed from the same instrumentation but serve different purposes.
+- The same instrumentation doubles as a trace: every call is logged with its actual arguments and return value (`Counter.trace` — struct id, op name, key/index/value as applicable) in chronological order. Scoring uses the weighted op count; the memory-reveal replays the raw call sequence into real structure contents — same instrumentation, two different consumers. A value that's itself another tracked structure (an `Array` stored as a `HashMap` value, as in Group Anagrams) is logged as a `{"__ref__": "Array#3"}` pointer rather than inlined, so the reveal renders it as a link between boxes instead of trying to flatten arbitrary nesting.
 
 ## Stack
 
@@ -58,11 +58,13 @@ src/
   python/                runtime.py (instrumented structures + operation counter)
                           harness.py (correctness tests + scaling runner)
   lib/                    classify.js (growth-curve fitting), template.js (slot substitution),
-                          levelSchema.js (level JSON schema), categories.js (family -> display metadata)
-  composables/            usePyodide, useLevel, useScoring
+                          levelSchema.js + validateLevel.js (level JSON schema/semantics),
+                          categories.js (family -> display metadata),
+                          traceState.js (replays a trace into real structure contents)
+  composables/            usePyodide, useLevel, useScoring, useFocusTrap
   stores/                 session.js (current run), progress.js (stars/unlocks, per-category)
   components/             CodeCard, SlotChip, CandidateSheet, ResultPanel,
-                          ComplexityBadge, GrowthChart, HintLadder, CircuitReveal,
+                          ComplexityBadge, GrowthChart, HintLadder, MemoryReveal,
                           HomeDemo, ParticleField
   views/                  HomeView, LevelSelectView, LevelView
 scripts/                  gen-icons.mjs (regenerates public/icons/* from icon-source.svg via sharp)
@@ -99,18 +101,29 @@ The level loader validates every level against the schema and a few semantic rul
 
 Navigating straight to `/level/:id` for a level you haven't unlocked yet — a bookmarked link, a shared URL, typing it by hand — redirects to `/levels#<category>` instead of loading it. The check lives in a global `router.beforeEach` guard (`src/router/index.js`) that loads the level and its category chain and reuses the same `progress.isUnlocked` logic the level-select screen uses, so the two can't drift out of sync. An id that doesn't exist at all still reaches `LevelView`, which shows its own "not found" state.
 
+## Memory reveal
+
+`MemoryReveal.vue` (the "Watch it run" panel) doesn't just replay operation counts — it reconstructs the actual contents of every tracked structure at each step of playback:
+
+1. `runtime.py` logs the real arguments and return value of every call (`HashMap.set(k, v)` records `key` and `value`; `Array.get(i)` records `index` and the value read; `Stack.pop()` records what came off), not just "an op happened." `Array(data)` also logs an `init` event for its starting contents — otherwise an input array wrapped from the player's test case would show up as empty until the first `.set()`.
+2. `src/lib/traceState.js` is a pure function, `computeStateAtStep(trace, step)`, that replays events `0..step` into a plain-object mirror of each structure — an ordered cell list for `Array`, key→value rows for `HashMap`, a bag of chips for `HashSet`, a LIFO column for `Stack`. It recomputes from scratch on every step change rather than maintaining mutable state with undo, which is simple and fast enough at the trace sizes involved (capped at 500 events, typically under 100).
+3. `MemoryReveal.vue` renders one box per structure, type-specific (indexed cells for an array, rows for a map, a growing column for a stack), highlighting whatever the current step just touched and captioning it in code form (`get("a") → miss`, `pop() → 5`).
+
+A value that's itself a tracked structure — an `Array` stored as a `HashMap` value, as in Group Anagrams — is logged as `{"__ref__": "Array#3"}` and rendered as a pointer between boxes rather than inlined, so you can watch the actual reference graph the algorithm builds, not just its scalar values.
+
 ## Tests
 
 ```bash
 npm test
 ```
 
-Vitest, no DOM/component testing — the suite covers the pure logic the scoring model depends on:
+Vitest, no DOM/component testing — the suite covers the pure logic the scoring model and the memory reveal depend on:
 
 - `classify.test.js` — fixture growth curves for every canonical complexity, plus the amortized-linear-that-looks-quadratic case and the O(n) vs O(n log n) separation the spec was worried the ratio test couldn't make (least-squares can).
 - `template.test.js` — slot substitution, including repeated markers and unmatched ones.
 - `validateLevel.test.js` — schema and semantic validation run against the actual files in `public/levels/`, not fixtures, so a broken level fails the suite immediately.
 - `useScoring.test.js` — the star-award rules (3/2/1, never rewarding an incorrect solution).
+- `traceState.test.js` — state reconstruction for every structure type (overwrite-in-place vs duplicate on a repeated key, dedup on a repeated set-add, LIFO/FIFO ordering, nested-ref pointers), plus `describeEvent`/`formatValue`.
 
 ## Accessibility
 

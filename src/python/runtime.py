@@ -3,14 +3,26 @@ from collections import deque
 import heapq
 
 
+def to_trace_value(v):
+    """Makes a value JSON-safe for the trace. Nested tracked structures
+    become a {"__ref__": id} pointer instead of being inlined, so the
+    memory-reveal UI can render them as a link to another box rather than
+    trying to recursively expand arbitrary nesting."""
+    if isinstance(v, (Array, HashMap, HashSet, Stack, Deque, Heap)):
+        return {"__ref__": v._id}
+    if isinstance(v, (tuple, list)):
+        return [to_trace_value(x) for x in v]
+    return v
+
+
 class Counter:
     ops = 0
     peak_space = 0
     _live = 0
 
-    # Tracing powers the circuit-reveal animation: a chronological log of
-    # {struct, op} events, one per method call, independent of the weighted
-    # op count used for complexity scoring.
+    # Tracing powers the memory-reveal animation: a chronological log of
+    # operation events (which structure, which method, what values), one per
+    # method call, independent of the weighted op count used for scoring.
     trace_enabled = False
     trace = []
     _instance_counts = {}
@@ -30,10 +42,24 @@ class Counter:
         return f"{class_name}#{n}"
 
     @classmethod
-    def tick(cls, k=1, struct=None, op=None):
+    def tick(cls, k=1, struct=None, op=None, **extra):
         cls.ops += k
         if cls.trace_enabled and struct is not None:
-            cls.trace.append({"struct": struct, "op": op})
+            event = {"struct": struct, "op": op}
+            for key, val in extra.items():
+                event[key] = to_trace_value(val)
+            cls.trace.append(event)
+
+    @classmethod
+    def log(cls, struct, op, **extra):
+        """Records a trace event without counting it as a scored operation —
+        for construction-time state (e.g. an Array's initial data) that the
+        player didn't cause but the memory-reveal still needs to show."""
+        if cls.trace_enabled:
+            event = {"struct": struct, "op": op}
+            for key, val in extra.items():
+                event[key] = to_trace_value(val)
+            cls.trace.append(event)
 
     @classmethod
     def alloc(cls, k=1):
@@ -51,17 +77,20 @@ class Array:
         self._id = Counter.register("Array")
         self._d = list(data or [])
         Counter.alloc(len(self._d))
+        if self._d:
+            Counter.log(self._id, "init", value=self._d)
 
     def get(self, i):
-        Counter.tick(struct=self._id, op="get")
-        return self._d[i]
+        v = self._d[i]
+        Counter.tick(struct=self._id, op="get", index=i, value=v)
+        return v
 
     def set(self, i, v):
-        Counter.tick(struct=self._id, op="set")
+        Counter.tick(struct=self._id, op="set", index=i, value=v)
         self._d[i] = v
 
     def append(self, v):
-        Counter.tick(struct=self._id, op="append")
+        Counter.tick(struct=self._id, op="append", value=v)
         Counter.alloc()
         self._d.append(v)
 
@@ -78,21 +107,23 @@ class HashMap:
         self._d = {}
 
     def get(self, k, default=None):
-        Counter.tick(struct=self._id, op="get")
-        return self._d.get(k, default)
+        v = self._d.get(k, default)
+        Counter.tick(struct=self._id, op="get", key=k, value=v, hit=k in self._d)
+        return v
 
     def set(self, k, v):
-        Counter.tick(struct=self._id, op="set")
+        Counter.tick(struct=self._id, op="set", key=k, value=v)
         if k not in self._d:
             Counter.alloc()
         self._d[k] = v
 
     def has(self, k):
-        Counter.tick(struct=self._id, op="has")
-        return k in self._d
+        result = k in self._d
+        Counter.tick(struct=self._id, op="has", key=k, hit=result)
+        return result
 
     def remove(self, k):
-        Counter.tick(struct=self._id, op="remove")
+        Counter.tick(struct=self._id, op="remove", key=k)
         if k in self._d:
             Counter.free()
             del self._d[k]
@@ -107,17 +138,18 @@ class HashSet:
         self._s = set()
 
     def add(self, v):
-        Counter.tick(struct=self._id, op="add")
+        Counter.tick(struct=self._id, op="add", value=v)
         if v not in self._s:
             Counter.alloc()
         self._s.add(v)
 
     def has(self, v):
-        Counter.tick(struct=self._id, op="has")
-        return v in self._s
+        result = v in self._s
+        Counter.tick(struct=self._id, op="has", value=v, hit=result)
+        return result
 
     def remove(self, v):
-        Counter.tick(struct=self._id, op="remove")
+        Counter.tick(struct=self._id, op="remove", value=v)
         if v in self._s:
             Counter.free()
             self._s.discard(v)
@@ -132,18 +164,20 @@ class Stack:
         self._d = []
 
     def push(self, v):
-        Counter.tick(struct=self._id, op="push")
+        Counter.tick(struct=self._id, op="push", value=v)
         Counter.alloc()
         self._d.append(v)
 
     def pop(self):
-        Counter.tick(struct=self._id, op="pop")
+        v = self._d.pop()
+        Counter.tick(struct=self._id, op="pop", value=v)
         Counter.free()
-        return self._d.pop()
+        return v
 
     def peek(self):
-        Counter.tick(struct=self._id, op="peek")
-        return self._d[-1]
+        v = self._d[-1]
+        Counter.tick(struct=self._id, op="peek", value=v)
+        return v
 
     def empty(self):
         return len(self._d) == 0
@@ -158,32 +192,36 @@ class Deque:
         self._d = deque()
 
     def push_back(self, v):
-        Counter.tick(struct=self._id, op="push_back")
+        Counter.tick(struct=self._id, op="push_back", value=v)
         Counter.alloc()
         self._d.append(v)
 
     def push_front(self, v):
-        Counter.tick(struct=self._id, op="push_front")
+        Counter.tick(struct=self._id, op="push_front", value=v)
         Counter.alloc()
         self._d.appendleft(v)
 
     def pop_back(self):
-        Counter.tick(struct=self._id, op="pop_back")
+        v = self._d.pop()
+        Counter.tick(struct=self._id, op="pop_back", value=v)
         Counter.free()
-        return self._d.pop()
+        return v
 
     def pop_front(self):
-        Counter.tick(struct=self._id, op="pop_front")
+        v = self._d.popleft()
+        Counter.tick(struct=self._id, op="pop_front", value=v)
         Counter.free()
-        return self._d.popleft()
+        return v
 
     def peek_back(self):
-        Counter.tick(struct=self._id, op="peek_back")
-        return self._d[-1]
+        v = self._d[-1]
+        Counter.tick(struct=self._id, op="peek_back", value=v)
+        return v
 
     def peek_front(self):
-        Counter.tick(struct=self._id, op="peek_front")
-        return self._d[0]
+        v = self._d[0]
+        Counter.tick(struct=self._id, op="peek_front", value=v)
+        return v
 
     def empty(self):
         return len(self._d) == 0
@@ -202,19 +240,22 @@ class Heap:
         return max(1, math.ceil(math.log2(n + 1)))
 
     def push(self, v):
-        Counter.tick(self._log_cost(), struct=self._id, op="push")
+        cost = self._log_cost()
+        Counter.tick(cost, struct=self._id, op="push", value=v)
         Counter.alloc()
         heapq.heappush(self._h, v)
 
     def pop(self):
         cost = self._log_cost()
-        Counter.tick(cost, struct=self._id, op="pop")
+        v = heapq.heappop(self._h)
+        Counter.tick(cost, struct=self._id, op="pop", value=v)
         Counter.free()
-        return heapq.heappop(self._h)
+        return v
 
     def peek(self):
-        Counter.tick(struct=self._id, op="peek")
-        return self._h[0]
+        v = self._h[0]
+        Counter.tick(struct=self._id, op="peek", value=v)
+        return v
 
     def empty(self):
         return len(self._h) == 0

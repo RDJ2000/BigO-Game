@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import ComplexityBadge from './ComplexityBadge.vue'
 import GrowthChart from './GrowthChart.vue'
-import CircuitReveal from './CircuitReveal.vue'
+import MemoryReveal from './MemoryReveal.vue'
 import { useFocusTrap } from '../composables/useFocusTrap'
 
 const props = defineProps({
@@ -95,7 +95,7 @@ useFocusTrap(dialogRef, isOpen, () => emit('close'))
       </div>
 
       <div v-if="result.trace && result.trace.length" class="mb-5">
-        <CircuitReveal :trace="result.trace" />
+        <MemoryReveal :trace="result.trace" />
       </div>
 
       <div class="mb-5 rounded-card border border-border bg-bg p-4">
