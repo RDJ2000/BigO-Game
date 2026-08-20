@@ -1,7 +1,9 @@
 <script setup>
+import { ref } from 'vue'
 import ComplexityBadge from './ComplexityBadge.vue'
 import GrowthChart from './GrowthChart.vue'
 import CircuitReveal from './CircuitReveal.vue'
+import { useFocusTrap } from '../composables/useFocusTrap'
 
 const props = defineProps({
   level: { type: Object, required: true },
@@ -9,19 +11,28 @@ const props = defineProps({
   score: { type: Object, required: true }, // { stars, time, space, timeMeets, spaceMeets }
 })
 
-defineEmits(['retry', 'close'])
+const emit = defineEmits(['retry', 'close'])
 
 function tone(meets) {
   return meets ? 'good' : 'warn'
 }
+
+// Mounted only while the result is showing (parent gates with v-if), so it's
+// open for this component's entire lifetime.
+const dialogRef = ref(null)
+const isOpen = ref(true)
+useFocusTrap(dialogRef, isOpen, () => emit('close'))
 </script>
 
 <template>
   <div
+    ref="dialogRef"
     class="fixed inset-x-0 bottom-0 z-50 max-h-[85vh] overflow-y-auto rounded-t-sheet border-t border-border bg-surface p-5 sm:mx-auto sm:mb-6 sm:max-w-lg sm:rounded-sheet sm:border"
     style="padding-bottom: max(2rem, env(safe-area-inset-bottom))"
     role="dialog"
+    aria-modal="true"
     aria-label="Result"
+    tabindex="-1"
   >
     <div class="mx-auto mb-4 h-1.5 w-10 rounded-full bg-border" aria-hidden="true" />
 

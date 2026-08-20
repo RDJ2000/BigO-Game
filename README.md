@@ -93,7 +93,28 @@ Levels are pure JSON — no code changes required. Add an entry to an existing p
 - `hints` (revealed one at a time) and a `teaches` card (title + body) shown after the result
 - A `family` matching an entry in `src/lib/categories.js` (or a new one added there)
 
-The level loader validates every level against the schema and a few semantic rules (marker/slot consistency, canonical par strings) and fails loudly in dev if something's off. After authoring, verify empirically in the browser — run the optimal candidates and confirm 3 stars at the intended par, then run each distractor and confirm it either fails correctness or classifies worse, exactly as designed.
+The level loader validates every level against the schema and a few semantic rules (marker/slot consistency, canonical par strings) and fails loudly in dev if something's off. `npm test` validates every real level file the same way as part of the suite, so a broken marker or a bad par string fails CI instead of surfacing as a runtime error. After authoring, still verify empirically in the browser — run the optimal candidates and confirm 3 stars at the intended par, then run each distractor and confirm it either fails correctness or classifies worse, exactly as designed. A schema/semantic check can't catch a distractor that's accidentally *correct* (see the `heap-02` note above) — only actually running it can.
+
+## Locked levels and deep links
+
+Navigating straight to `/level/:id` for a level you haven't unlocked yet — a bookmarked link, a shared URL, typing it by hand — redirects to `/levels#<category>` instead of loading it. The check lives in a global `router.beforeEach` guard (`src/router/index.js`) that loads the level and its category chain and reuses the same `progress.isUnlocked` logic the level-select screen uses, so the two can't drift out of sync. An id that doesn't exist at all still reaches `LevelView`, which shows its own "not found" state.
+
+## Tests
+
+```bash
+npm test
+```
+
+Vitest, no DOM/component testing — the suite covers the pure logic the scoring model depends on:
+
+- `classify.test.js` — fixture growth curves for every canonical complexity, plus the amortized-linear-that-looks-quadratic case and the O(n) vs O(n log n) separation the spec was worried the ratio test couldn't make (least-squares can).
+- `template.test.js` — slot substitution, including repeated markers and unmatched ones.
+- `validateLevel.test.js` — schema and semantic validation run against the actual files in `public/levels/`, not fixtures, so a broken level fails the suite immediately.
+- `useScoring.test.js` — the star-award rules (3/2/1, never rewarding an incorrect solution).
+
+## Accessibility
+
+Beyond the floor from the original spec (focus rings, `aria-label`s, contrast, `prefers-reduced-motion`), `CandidateSheet` and `ResultPanel` now trap focus properly: opening one moves focus inside it, Tab/Shift+Tab cycles within its buttons instead of leaking to the page behind it, Escape closes it, and closing (by any method) restores focus to whatever triggered it. That logic is one shared composable, `src/composables/useFocusTrap.js`, used by both — it also handles the two different ways they get shown (`CandidateSheet` toggles an `open` prop and stays mounted; `ResultPanel` is conditionally mounted by its parent), since both eventually need the same trap-and-restore behavior regardless of which one is closing.
 
 ## Running it locally
 
