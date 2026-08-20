@@ -5,6 +5,7 @@ import { loadAllLevels } from '../composables/useLevel'
 import { useProgressStore } from '../stores/progress'
 import { groupByCategory } from '../lib/categories'
 import ThemeToggle from '../components/ThemeToggle.vue'
+import GlassToggle from '../components/GlassToggle.vue'
 import { useTheme } from '../composables/useTheme'
 
 const route = useRoute()
@@ -60,6 +61,7 @@ function catColor(cat) {
           ←
         </RouterLink>
         <h1 class="flex-1 text-lg font-semibold text-text md:text-xl">Levels</h1>
+        <GlassToggle />
         <ThemeToggle />
       </header>
 

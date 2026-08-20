@@ -7,6 +7,7 @@ import { groupByCategory } from '../lib/categories'
 import HomeDemo from '../components/HomeDemo.vue'
 import ParticleField from '../components/ParticleField.vue'
 import ThemeToggle from '../components/ThemeToggle.vue'
+import GlassToggle from '../components/GlassToggle.vue'
 import { useTheme } from '../composables/useTheme'
 
 const progress = useProgressStore()
@@ -56,7 +57,8 @@ const FEATURES = [
 <template>
   <ParticleField />
 
-  <div class="fixed top-3 right-3 z-10 md:top-5 md:right-5">
+  <div class="fixed top-3 right-3 z-10 flex gap-1 md:top-5 md:right-5">
+    <GlassToggle />
     <ThemeToggle />
   </div>
 

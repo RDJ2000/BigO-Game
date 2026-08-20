@@ -9,11 +9,12 @@
   --color-border-strong: #363C49;
   --color-text: #F1F3F6;
   --color-text-dim: #9198A6;
-  --color-accent: #4DA3FF;
-  --color-accent-strong: #7CBBFF;
-  --color-good: #43C08A;
+  --color-accent: #4ADE80;
+  --color-accent-strong: #22C55E;
+  --color-good: #2DD4BF;
   --color-warn: #E8B33F;
   --color-bad: #E8685D;
+  --color-glass-border: transparent;
 
   --font-code: ui-monospace, "JetBrains Mono", monospace;
   --font-ui: system-ui, sans-serif;
@@ -40,15 +41,29 @@
   --color-border-strong: #CBCFD9;
   --color-text: #14161C;
   --color-text-dim: #656B7A;
-  --color-accent: #2563EB;
-  --color-accent-strong: #1D4ED8;
-  --color-good: #157F45;
+  --color-accent: #15803D;
+  --color-accent-strong: #166534;
+  --color-good: #0F766E;
   --color-warn: #9C6408;
   --color-bad: #D6362A;
 
   --shadow-card: 0 1px 2px rgba(20, 22, 30, 0.05), 0 6px 16px rgba(20, 22, 30, 0.07);
   --shadow-elevated: 0 16px 40px rgba(20, 22, 30, 0.14);
   --shadow-accent: 0 4px 14px color-mix(in srgb, var(--color-accent) 25%, transparent);
+}
+
+/* Glassmorphic surface style — an independent toggle from light/dark
+   (data-style="glass" on <html>), so all four combinations compose.
+   Surfaces go translucent + blurred instead of a flat fill. */
+:root[data-style="glass"] {
+  --color-surface: rgba(26, 30, 38, 0.55);
+  --color-surface-hover: rgba(33, 37, 46, 0.68);
+  --color-glass-border: rgba(255, 255, 255, 0.09);
+}
+:root[data-theme="light"][data-style="glass"] {
+  --color-surface: rgba(255, 255, 255, 0.55);
+  --color-surface-hover: rgba(255, 255, 255, 0.72);
+  --color-glass-border: rgba(20, 22, 30, 0.10);
 }
 
 @layer base {
@@ -85,11 +100,19 @@
   }
 
   body, .rounded-card, .rounded-chip, .rounded-sheet, button, a, input[type="range"] {
-    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, backdrop-filter 200ms ease;
   }
 
   .rounded-card {
     box-shadow: var(--shadow-card);
+  }
+
+  [data-style="glass"] .rounded-card,
+  [data-style="glass"] .rounded-sheet {
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border-color: var(--color-glass-border);
+    box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.07);
   }
 
   button:focus-visible,

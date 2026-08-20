@@ -11,6 +11,9 @@
           ? saved
           : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
         document.documentElement.setAttribute('data-theme', theme);
+        if (localStorage.getItem('bigo-glass') === 'glass') {
+          document.documentElement.setAttribute('data-style', 'glass');
+        }
       })();
     </script>
     <meta name="theme-color" content="#0B0D11" />

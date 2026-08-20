@@ -35,9 +35,11 @@ The interface is still restrained — one accent color for anything interactive,
 **Light and dark mode**, both first-class, everywhere the app renders (not just the homepage):
 - Every color in the app is a CSS custom property, defined once for dark (`:root` in `src/style.css`) and overridden under `:root[data-theme="light"]`. Nothing is hardcoded per-component, so both themes stay in sync by construction rather than by remembering to update two places.
 - A tiny inline script in `index.html`, before any other tag, reads `localStorage` (or falls back to `prefers-color-scheme`) and stamps `data-theme` onto `<html>` synchronously — the very first paint is already the right theme, no flash of the wrong one.
-- `src/composables/useTheme.js` mirrors that into reactive state for the `☀`/`☾` toggle (`ThemeToggle.vue`, in the header of every view) and persists explicit choices back to `localStorage`.
-- Semantic colors aren't just inverted — they're independently tuned per theme so text stays readable: light mode's `warn` amber, for instance, is a full shade darker than dark mode's, because the lighter value that reads fine on near-black fails 4.5:1 contrast on white. Verified by computing WCAG contrast ratios for every text/background pairing in both themes, not just eyeballed.
+- `src/composables/useTheme.js` mirrors that into reactive state for the `☀`/`☾` toggle (`ThemeToggle.vue`, in the header of every view) and persists explicit choices back to `localStorage`. The glass toggle (`GlassToggle.vue`) follows the header only on `HomeView` and `LevelSelectView` — `LevelView`'s header is already back/title/stars/hints/theme, and a sixth 44px control started truncating level titles, so glass mode there is one tap away via the back button instead of crowding the in-game header further.
+- Semantic colors aren't just inverted — they're independently tuned per theme so text stays readable: light mode's `warn` amber, for instance, is a full shade darker than dark mode's, because the lighter value that reads fine on near-black fails 4.5:1 contrast on white. Verified by computing WCAG contrast ratios for every text/background pairing in both themes, not just eyeballed — this is also how the light-mode accent green got caught and darkened (`#16A34A` read fine as a button fill but only hit 3.3:1 as text on white; `#15803D` clears 4.5:1).
 - Category colors and the particle field follow the same pattern — `categories.js` stores a `{dark, light}` pair per category, and `ParticleField.vue` reads the live CSS custom property values (via a `MutationObserver` on `data-theme`) instead of hardcoding hex, so a mid-session toggle updates already-running particles on the next frame.
+
+**The accent is green** (`#4ADE80` dark / `#15803D` light). It's deliberately a different hue from `good` (teal, `#2DD4BF` / `#0F766E`) rather than two shades of the same green — the first pass picked greens only ~5° apart on the color wheel, which read as visually identical in a badge next to a star rating. Category colors (blue/cyan/violet/pink/indigo) were already chosen to avoid the accent, so they didn't need to move.
 
 **Depth and hierarchy**, applied through `src/style.css` rather than per-component, so it's consistent by default:
 - Every `rounded-card` surface gets a real shadow (`--shadow-card`), tuned separately per theme — soft and dark in dark mode, soft and diffuse in light mode where shadows are what actually separates a white card from a near-white background.
@@ -47,7 +49,9 @@ The interface is still restrained — one accent color for anything interactive,
 
 **Syntax highlighting** (`src/lib/highlightPython.js`) — a small regex tokenizer, not a real parser, applied to every code surface: the skeleton, filled slots, and candidate options in the bottom sheet. It reuses the app's existing semantic colors for a second purpose rather than adding new hues — keywords get the interactive accent, our tracked structures (`HashMap`, `Array`, ...) get "good" since they're the right tool, string/number literals share "warn" the way many editor themes group literals. The code block is meant to be the hero of this UI; flat single-color text was working against that.
 
-**Category colors** (`src/lib/categories.js`) — each category gets one hue (used only for its glyph, a 3px card accent border, and progress bars), chosen from the blue–violet–pink range specifically to avoid colliding with the app's semantic meanings for green/amber/red (good/warn/bad). This is wayfinding, not the primary accent — buttons and other interactive elements stay on the single main accent blue everywhere.
+**Category colors** (`src/lib/categories.js`) — each category gets one hue (used only for its glyph, a 3px card accent border, and progress bars), chosen to avoid colliding with the app's semantic meanings (good/warn/bad) or the primary accent. This is wayfinding, not the primary accent — buttons and other interactive elements stay on the single main accent color everywhere.
+
+**Glassmorphism** is a second, independent toggle (`◇`/`◆`, next to the theme toggle) rather than baked into light/dark, so all four combinations exist: `data-theme` and `data-style="glass"` are separate attributes on `<html>`, each with its own `localStorage` key and its own FOUC-avoiding line in the `index.html` inline script. Turning it on doesn't swap colors — it swaps `--color-surface` for a translucent value and adds `backdrop-filter: blur(20px) saturate(160%)` to every `.rounded-card`/`.rounded-sheet`, via the same centralized base-layer rule that already applies the elevation shadow, so no component needed touching. It reads best where there's real content behind the glass to blur — `CandidateSheet` and `ResultPanel` sliding up over the code block are the clearest examples, not a plain card sitting on an empty background.
 
 **Difficulty dots and progress bars** on level-select cards — both already existed as data (`level.difficulty`, star counts) but had no visual representation before.
 
@@ -89,11 +93,11 @@ src/
                           categories.js (family -> display metadata incl. per-theme color),
                           traceState.js (replays a trace into real structure contents),
                           highlightPython.js (syntax-highlighting tokenizer)
-  composables/            usePyodide, useLevel, useScoring, useFocusTrap, useTheme
+  composables/            usePyodide, useLevel, useScoring, useFocusTrap, useTheme, useGlass
   stores/                 session.js (current run), progress.js (stars/unlocks, per-category)
   components/             CodeCard, SlotChip, CandidateSheet, ResultPanel,
                           ComplexityBadge, GrowthChart, HintLadder, MemoryReveal,
-                          HomeDemo, ParticleField, ThemeToggle
+                          HomeDemo, ParticleField, ThemeToggle, GlassToggle
   views/                  HomeView, LevelSelectView, LevelView
 scripts/                  gen-icons.mjs (regenerates public/icons/* from icon-source.svg via sharp)
 ```
