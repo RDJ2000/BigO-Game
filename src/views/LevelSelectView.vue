@@ -4,10 +4,13 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { loadAllLevels } from '../composables/useLevel'
 import { useProgressStore } from '../stores/progress'
 import { groupByCategory } from '../lib/categories'
+import ThemeToggle from '../components/ThemeToggle.vue'
+import { useTheme } from '../composables/useTheme'
 
 const route = useRoute()
 const router = useRouter()
 const progress = useProgressStore()
+const { theme } = useTheme()
 const levels = ref([])
 const loading = ref(true)
 const loadError = ref(null)
@@ -43,6 +46,10 @@ function categoryProgressPct(cat) {
   if (max === 0) return 0
   return Math.round((progress.starsForLevels(cat.levels) / max) * 100)
 }
+
+function catColor(cat) {
+  return cat.color[theme.value] ?? cat.color.dark
+}
 </script>
 
 <template>
@@ -52,7 +59,8 @@ function categoryProgressPct(cat) {
         <RouterLink to="/" aria-label="Home" class="flex h-11 w-11 items-center justify-center rounded-chip text-text">
           ←
         </RouterLink>
-        <h1 class="text-lg font-semibold text-text md:text-xl">Levels</h1>
+        <h1 class="flex-1 text-lg font-semibold text-text md:text-xl">Levels</h1>
+        <ThemeToggle />
       </header>
 
       <div v-if="loading" class="p-6 text-center text-text-dim">Loading…</div>
@@ -63,7 +71,7 @@ function categoryProgressPct(cat) {
           <div class="mb-3 flex items-baseline justify-between">
             <div>
               <h2 class="flex items-center gap-2 text-base font-semibold text-text md:text-lg">
-                <span :style="{ color: cat.color }" aria-hidden="true">{{ cat.glyph }}</span>
+                <span :style="{ color: catColor(cat) }" aria-hidden="true">{{ cat.glyph }}</span>
                 {{ cat.title }}
               </h2>
               <p class="text-xs text-text-dim">{{ cat.blurb }}</p>
@@ -76,7 +84,7 @@ function categoryProgressPct(cat) {
           <div class="mb-3 h-1 overflow-hidden rounded-full bg-surface" role="presentation">
             <div
               class="h-full rounded-full transition-[width] duration-300"
-              :style="{ width: `${categoryProgressPct(cat)}%`, backgroundColor: cat.color }"
+              :style="{ width: `${categoryProgressPct(cat)}%`, backgroundColor: catColor(cat) }"
             />
           </div>
 
@@ -85,7 +93,7 @@ function categoryProgressPct(cat) {
               <button
                 type="button"
                 class="flex min-h-11 w-full items-center justify-between gap-3 rounded-card border-y border-r border-l-[3px] border-border bg-surface p-4 text-left transition-colors disabled:opacity-40 md:h-full md:hover:border-y-accent md:hover:border-r-accent"
-                :style="{ borderLeftColor: progress.isUnlocked(level, cat.levels) ? cat.color : undefined }"
+                :style="{ borderLeftColor: progress.isUnlocked(level, cat.levels) ? catColor(cat) : undefined }"
                 :disabled="!progress.isUnlocked(level, cat.levels)"
                 @click="openLevel(level, progress.isUnlocked(level, cat.levels))"
               >
@@ -98,7 +106,7 @@ function categoryProgressPct(cat) {
                       :key="d"
                       class="h-1.5 w-1.5 rounded-full"
                       :class="d <= level.difficulty ? '' : 'bg-border'"
-                      :style="d <= level.difficulty ? { backgroundColor: cat.color } : undefined"
+                      :style="d <= level.difficulty ? { backgroundColor: catColor(cat) } : undefined"
                     />
                   </div>
                 </div>

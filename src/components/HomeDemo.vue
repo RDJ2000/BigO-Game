@@ -3,6 +3,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import SlotChip from './SlotChip.vue'
 import ComplexityBadge from './ComplexityBadge.vue'
 import GrowthChart from './GrowthChart.vue'
+import { highlightLine, TONE_CLASS } from '../lib/highlightPython'
 
 const STAGES = ['empty', 'filled', 'running', 'reveal']
 const STAGE_MS = 1700
@@ -40,14 +41,16 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="rounded-card border border-border bg-surface p-4">
+  <div class="rounded-card border border-border bg-surface p-4 text-left">
     <div class="mb-3 flex items-center justify-between">
       <p class="text-xs tracking-wide text-text-dim uppercase">Two Sum</p>
       <p class="font-code text-xs text-text-dim">n = 800</p>
     </div>
 
     <div class="rounded-card border border-border bg-bg p-3 font-code text-xs leading-6 text-text">
-      <div>seen = HashMap()</div>
+      <div>
+        <span v-for="(tok, i) in highlightLine('seen = HashMap()')" :key="i" :class="TONE_CLASS[tok.tone]">{{ tok.text }}</span>
+      </div>
       <div class="flex flex-wrap items-center gap-1">
         <span>if</span>
         <SlotChip :filled="stage !== 'empty'" code="seen.has(target - n): return [seen.get(...), i]" />

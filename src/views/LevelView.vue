@@ -8,6 +8,7 @@ import CodeCard from '../components/CodeCard.vue'
 import CandidateSheet from '../components/CandidateSheet.vue'
 import ResultPanel from '../components/ResultPanel.vue'
 import HintLadder from '../components/HintLadder.vue'
+import ThemeToggle from '../components/ThemeToggle.vue'
 
 const props = defineProps({ id: { type: String, required: true } })
 const route = useRoute()
@@ -124,6 +125,7 @@ function goBack() {
         >
           ?
         </button>
+        <ThemeToggle />
       </div>
     </header>
 
@@ -179,7 +181,7 @@ function goBack() {
         </div>
         <button
           type="button"
-          class="min-h-11 w-full rounded-card bg-accent px-4 py-3 text-base font-medium text-bg disabled:opacity-40 md:mx-auto md:block md:w-64"
+          class="btn-primary min-h-11 w-full rounded-card px-4 py-3 text-base font-medium text-bg disabled:opacity-40 md:mx-auto md:block md:w-64"
           :disabled="!session.allSlotsFilled || session.status === 'running'"
           @click="handleRun"
         >

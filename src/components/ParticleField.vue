@@ -8,8 +8,18 @@ let rafId = null
 let width = 0
 let height = 0
 
-const COLORS = ['#4DA3FF', '#8B929F']
 const DENSITY = 14000 // one particle per this many px^2, capped below
+
+// Particles store a color *index*, not a literal color, so a theme toggle
+// updates them on the next frame without needing to recreate the field.
+let colors = ['#4DA3FF', '#8B929F']
+
+function refreshColors() {
+  const style = getComputedStyle(document.documentElement)
+  const accent = style.getPropertyValue('--color-accent').trim()
+  const dim = style.getPropertyValue('--color-text-dim').trim()
+  colors = [accent || '#4DA3FF', dim || '#8B929F']
+}
 
 function makeParticle() {
   return {
@@ -18,7 +28,7 @@ function makeParticle() {
     vx: (Math.random() - 0.5) * 0.15,
     vy: (Math.random() - 0.5) * 0.15,
     r: Math.random() * 1.4 + 0.6,
-    color: COLORS[Math.random() < 0.75 ? 0 : 1],
+    colorIndex: Math.random() < 0.75 ? 0 : 1,
     alpha: Math.random() * 0.35 + 0.15,
   }
 }
@@ -49,7 +59,7 @@ function step() {
 
     ctx.beginPath()
     ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2)
-    ctx.fillStyle = p.color
+    ctx.fillStyle = colors[p.colorIndex]
     ctx.globalAlpha = p.alpha
     ctx.fill()
   }
@@ -58,6 +68,7 @@ function step() {
 }
 
 let resizeObserver = null
+let themeObserver = null
 
 onMounted(() => {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -65,16 +76,21 @@ onMounted(() => {
 
   const canvas = canvasRef.value
   ctx = canvas.getContext('2d')
+  refreshColors()
   resize()
   step()
 
   resizeObserver = new ResizeObserver(resize)
   resizeObserver.observe(canvas)
+
+  themeObserver = new MutationObserver(refreshColors)
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
 })
 
 onBeforeUnmount(() => {
   if (rafId) cancelAnimationFrame(rafId)
   if (resizeObserver) resizeObserver.disconnect()
+  if (themeObserver) themeObserver.disconnect()
 })
 </script>
 

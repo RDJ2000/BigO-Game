@@ -6,14 +6,21 @@ import { useProgressStore } from '../stores/progress'
 import { groupByCategory } from '../lib/categories'
 import HomeDemo from '../components/HomeDemo.vue'
 import ParticleField from '../components/ParticleField.vue'
+import ThemeToggle from '../components/ThemeToggle.vue'
+import { useTheme } from '../composables/useTheme'
 
 const progress = useProgressStore()
 const levels = ref([])
 const loading = ref(true)
+const { theme } = useTheme()
 
 const categories = computed(() => groupByCategory(levels.value))
 const totalPossible = computed(() => levels.value.length * 3)
 const hasProgress = computed(() => progress.totalStars > 0)
+
+function catColor(cat) {
+  return cat.color[theme.value] ?? cat.color.dark
+}
 
 onMounted(async () => {
   await progress.load()
@@ -49,13 +56,17 @@ const FEATURES = [
 <template>
   <ParticleField />
 
+  <div class="fixed top-3 right-3 z-10 md:top-5 md:right-5">
+    <ThemeToggle />
+  </div>
+
   <div class="relative z-0 flex min-h-screen flex-col px-5 pt-10 pb-16 md:px-10 lg:px-16">
     <div class="mx-auto w-full max-w-md md:max-w-4xl">
       <!-- Hero -->
       <section class="mb-10 text-center md:mb-16 md:flex md:items-center md:gap-12 md:text-left">
         <div class="md:flex-1">
           <div
-            class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-card border border-border bg-surface font-code text-3xl font-bold text-accent md:mx-0"
+            class="btn-primary mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-card font-code text-3xl font-bold text-bg md:mx-0"
             aria-hidden="true"
           >
             O
@@ -71,7 +82,7 @@ const FEATURES = [
 
           <RouterLink
             to="/levels"
-            class="mt-6 inline-flex min-h-11 items-center justify-center rounded-card bg-accent px-8 py-3 text-base font-medium text-bg"
+            class="btn-primary mt-6 inline-flex min-h-11 items-center justify-center rounded-card px-8 py-3 text-base font-medium text-bg"
           >
             {{ hasProgress ? 'Continue' : 'Start playing' }}
           </RouterLink>
@@ -119,9 +130,9 @@ const FEATURES = [
             :key="cat.family"
             :to="`/levels#${cat.family}`"
             class="flex min-h-11 items-center gap-3 rounded-card border-y border-r border-l-[3px] border-border bg-surface p-4 transition-colors md:hover:border-y-accent md:hover:border-r-accent"
-            :style="{ borderLeftColor: cat.color }"
+            :style="{ borderLeftColor: catColor(cat) }"
           >
-            <span class="text-lg" :style="{ color: cat.color }" aria-hidden="true">{{ cat.glyph }}</span>
+            <span class="text-lg" :style="{ color: catColor(cat) }" aria-hidden="true">{{ cat.glyph }}</span>
             <span class="min-w-0 flex-1">
               <span class="block text-sm font-medium text-text">{{ cat.title }}</span>
               <span class="block truncate text-xs text-text-dim">{{ cat.blurb }}</span>
@@ -130,7 +141,7 @@ const FEATURES = [
                   class="block h-full rounded-full"
                   :style="{
                     width: `${Math.round((progress.starsForLevels(cat.levels) / (cat.levels.length * 3 || 1)) * 100)}%`,
-                    backgroundColor: cat.color,
+                    backgroundColor: catColor(cat),
                   }"
                 />
               </span>

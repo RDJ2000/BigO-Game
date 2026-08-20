@@ -30,13 +30,30 @@ Every submission runs in [Pyodide](https://pyodide.org/) (CPython compiled to We
 
 ## Visual design
 
-The interface stays deliberately minimal — one accent color for anything interactive, hairline borders, no drop shadows — but a few things earn color and motion because they carry information, not decoration:
+The interface is still restrained — one accent color for anything interactive, no clutter, nothing on screen that isn't earning its place — but "minimal" was drifting into "flat and unfinished" before this pass. The fix wasn't more elements, it was more craft on the ones already there: real elevation, a considered light mode, and color that carries information instead of decoration.
 
-- **Syntax highlighting** (`src/lib/highlightPython.js`) — a small regex tokenizer, not a real parser, applied to every code surface: the skeleton, filled slots, and candidate options in the bottom sheet. It reuses the app's existing semantic colors for a second purpose rather than adding new hues — keywords get the interactive accent, our tracked structures (`HashMap`, `Array`, ...) get the "good" green since they're the right tool, string/number literals share "warn" the way many editor themes group literals. The code block is meant to be the hero of this UI; flat single-color text was working against that.
-- **Category colors** (`src/lib/categories.js`) — each category gets one hue (used only for its glyph, a 3px card accent border, and progress bars), chosen from the blue–violet–pink range specifically to avoid colliding with the app's semantic meanings for green/amber/red (good/warn/bad). This is wayfinding, not the primary accent — buttons and other interactive elements stay on the single main accent blue everywhere.
-- **Difficulty dots and progress bars** on level-select cards — both already existed as data (`level.difficulty`, star counts) but had no visual representation before.
-- **A star-pop animation** on the result panel — each earned star scales in with a staggered delay. Respects `prefers-reduced-motion` like everything else (the global rule in `style.css` collapses all animation/transition durations to near-zero).
-- **`ParticleField.vue`** on the homepage — a lean canvas background, no dependency, disabled entirely under reduced motion (see below).
+**Light and dark mode**, both first-class, everywhere the app renders (not just the homepage):
+- Every color in the app is a CSS custom property, defined once for dark (`:root` in `src/style.css`) and overridden under `:root[data-theme="light"]`. Nothing is hardcoded per-component, so both themes stay in sync by construction rather than by remembering to update two places.
+- A tiny inline script in `index.html`, before any other tag, reads `localStorage` (or falls back to `prefers-color-scheme`) and stamps `data-theme` onto `<html>` synchronously — the very first paint is already the right theme, no flash of the wrong one.
+- `src/composables/useTheme.js` mirrors that into reactive state for the `☀`/`☾` toggle (`ThemeToggle.vue`, in the header of every view) and persists explicit choices back to `localStorage`.
+- Semantic colors aren't just inverted — they're independently tuned per theme so text stays readable: light mode's `warn` amber, for instance, is a full shade darker than dark mode's, because the lighter value that reads fine on near-black fails 4.5:1 contrast on white. Verified by computing WCAG contrast ratios for every text/background pairing in both themes, not just eyeballed.
+- Category colors and the particle field follow the same pattern — `categories.js` stores a `{dark, light}` pair per category, and `ParticleField.vue` reads the live CSS custom property values (via a `MutationObserver` on `data-theme`) instead of hardcoding hex, so a mid-session toggle updates already-running particles on the next frame.
+
+**Depth and hierarchy**, applied through `src/style.css` rather than per-component, so it's consistent by default:
+- Every `rounded-card` surface gets a real shadow (`--shadow-card`), tuned separately per theme — soft and dark in dark mode, soft and diffuse in light mode where shadows are what actually separates a white card from a near-white background.
+- Primary calls-to-action (`.btn-primary` — the homepage CTA, Run, Done) get a subtle gradient and a colored glow shadow instead of a flat fill, with a brightness lift on hover and a scale-down on press.
+- The page background is a very subtle radial gradient, not a flat fill — enough to add depth without reading as decoration.
+- Color-scheme-affecting properties (`background-color`, `border-color`, `color`) transition smoothly app-wide so toggling themes doesn't snap.
+
+**Syntax highlighting** (`src/lib/highlightPython.js`) — a small regex tokenizer, not a real parser, applied to every code surface: the skeleton, filled slots, and candidate options in the bottom sheet. It reuses the app's existing semantic colors for a second purpose rather than adding new hues — keywords get the interactive accent, our tracked structures (`HashMap`, `Array`, ...) get "good" since they're the right tool, string/number literals share "warn" the way many editor themes group literals. The code block is meant to be the hero of this UI; flat single-color text was working against that.
+
+**Category colors** (`src/lib/categories.js`) — each category gets one hue (used only for its glyph, a 3px card accent border, and progress bars), chosen from the blue–violet–pink range specifically to avoid colliding with the app's semantic meanings for green/amber/red (good/warn/bad). This is wayfinding, not the primary accent — buttons and other interactive elements stay on the single main accent blue everywhere.
+
+**Difficulty dots and progress bars** on level-select cards — both already existed as data (`level.difficulty`, star counts) but had no visual representation before.
+
+**A star-pop animation** on the result panel — each earned star scales in with a staggered delay. Respects `prefers-reduced-motion` like everything else (the global rule in `style.css` collapses all animation/transition durations to near-zero).
+
+**`ParticleField.vue`** on the homepage — a lean canvas background, no dependency, disabled entirely under reduced motion.
 
 ## Stack
 
@@ -69,13 +86,14 @@ src/
                           harness.py (correctness tests + scaling runner)
   lib/                    classify.js (growth-curve fitting), template.js (slot substitution),
                           levelSchema.js + validateLevel.js (level JSON schema/semantics),
-                          categories.js (family -> display metadata),
-                          traceState.js (replays a trace into real structure contents)
-  composables/            usePyodide, useLevel, useScoring, useFocusTrap
+                          categories.js (family -> display metadata incl. per-theme color),
+                          traceState.js (replays a trace into real structure contents),
+                          highlightPython.js (syntax-highlighting tokenizer)
+  composables/            usePyodide, useLevel, useScoring, useFocusTrap, useTheme
   stores/                 session.js (current run), progress.js (stars/unlocks, per-category)
   components/             CodeCard, SlotChip, CandidateSheet, ResultPanel,
                           ComplexityBadge, GrowthChart, HintLadder, MemoryReveal,
-                          HomeDemo, ParticleField
+                          HomeDemo, ParticleField, ThemeToggle
   views/                  HomeView, LevelSelectView, LevelView
 scripts/                  gen-icons.mjs (regenerates public/icons/* from icon-source.svg via sharp)
 ```

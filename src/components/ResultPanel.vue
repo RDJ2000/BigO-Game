@@ -120,7 +120,7 @@ useFocusTrap(dialogRef, isOpen, () => emit('close'))
       </button>
       <button
         type="button"
-        class="min-h-11 flex-1 rounded-card bg-accent px-4 py-3 text-sm font-medium text-bg"
+        class="btn-primary min-h-11 flex-1 rounded-card px-4 py-3 text-sm font-medium text-bg"
         @click="$emit('close')"
       >
         Done
