@@ -15,6 +15,7 @@ Correctness gates the score. Complexity determines it.
    - Fits the operation counts to a growth curve (O(1), O(log n), O(n), O(n log n), O(n²), O(n³), O(2^n)) via least-squares
    - Compares the result to the level's par and awards 1–3 stars
 4. The result screen shows the actual operation counts and the fitted curve — not just a grade. That table is the point of the game.
+5. Below the growth chart, **Watch it run** replays the same submission as a circuit: a pulse travels between node blocks — one per data structure your code created (`HashMap #1`, `Array #1`, ...) — lighting each one up as it's touched, in the exact order the operations actually happened. Play/pause it, or drag the scrubber to step through by hand.
 
 The mechanic the whole project is built to protect: **amortized analysis**. A sliding window with an inner `while` loop looks O(n²) to anyone reading it. The counter proves it's closer to O(n), because each element enters and leaves the window at most once. Level 5 (Longest Substring Without Repeating Characters) is built specifically to land that surprise — see it for yourself by picking the naive "re-check the whole window" distractor and comparing its growth curve to the optimal one.
 
@@ -25,6 +26,7 @@ Every submission runs in [Pyodide](https://pyodide.org/) (CPython compiled to We
 - Correctness is judged by actually executing the code, not pattern-matching it.
 - A player's infinite loop can't freeze the app — the worker is killed and respawned after a 5-second timeout, and you get a plain-language message instead of a stack trace.
 - The complexity measurement is deterministic: instrumented data structures (`HashMap`, `HashSet`, `Array`, `Stack`, `Deque`, `Heap`) count every operation they perform, so the same submission produces the same operation counts on every device — no wall-clock timing noise.
+- The same instrumentation doubles as a trace: every call also gets tagged with `{struct, op}` in a chronological log (`Counter.trace`), which is what the circuit-reveal animation replays. Scoring uses the weighted op count; the reveal uses the raw call sequence — they're computed from the same instrumentation but serve different purposes.
 
 ## Stack
 
@@ -37,7 +39,7 @@ Every submission runs in [Pyodide](https://pyodide.org/) (CPython compiled to We
 | Python runtime | Pyodide, in a Web Worker |
 | Persistence | IndexedDB (`idb-keyval`) for stars and unlocks |
 | Content | JSON level packs, validated against a schema at load time |
-| Offline caching | A service worker caches the Pyodide bundle so the second load is fast |
+| PWA / offline | `vite-plugin-pwa` (Workbox) — precaches the app shell, runtime-caches the Pyodide CDN bundle and level packs, installable via a real manifest + icon set |
 
 ## Project layout
 
@@ -52,8 +54,9 @@ src/
   composables/            usePyodide, useLevel, useScoring
   stores/                 session.js (current run), progress.js (stars/unlocks)
   components/             CodeCard, SlotChip, CandidateSheet, ResultPanel,
-                          ComplexityBadge, GrowthChart, HintLadder
+                          ComplexityBadge, GrowthChart, HintLadder, CircuitReveal
   views/                  HomeView, LevelSelectView, LevelView
+scripts/                  gen-icons.mjs (regenerates public/icons/* from icon-source.svg via sharp)
 ```
 
 ## Adding a level
@@ -76,7 +79,12 @@ npm install
 npm run dev
 ```
 
-First load fetches the Pyodide runtime (~10 MB) from a CDN; the service worker caches it, so subsequent loads are fast. Build for production with `npm run build`.
+First load fetches the Pyodide runtime (~10 MB) from a CDN; the service worker caches it, so subsequent loads are fast. The service worker is only built in production (`devOptions.enabled: false` in `vite.config.js`), so to test install/offline behavior use:
+
+```bash
+npm run build
+npm run preview
+```
 
 ## Current scope (v1)
 
