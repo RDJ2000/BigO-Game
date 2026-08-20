@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import SlotChip from './SlotChip.vue'
+import { highlightLine, TONE_CLASS } from '../lib/highlightPython'
 
 const props = defineProps({
   skeleton: { type: String, required: true },
@@ -34,7 +35,13 @@ const segments = computed(() => {
     class="overflow-x-auto rounded-card border border-border bg-surface p-4 font-code text-sm leading-6 whitespace-pre-wrap break-words text-text"
   >
     <template v-for="(seg, i) in segments" :key="i">
-      <span v-if="seg.type === 'text'">{{ seg.value }}</span>
+      <template v-if="seg.type === 'text'">
+        <span
+          v-for="(tok, j) in highlightLine(seg.value)"
+          :key="j"
+          :class="TONE_CLASS[tok.tone]"
+        >{{ tok.text }}</span>
+      </template>
       <SlotChip
         v-else
         :filled="!!values[seg.id]"

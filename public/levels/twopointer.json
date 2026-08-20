@@ -1,0 +1,102 @@
+[
+  {
+    "id": "twopointer-01",
+    "pack": "twopointer",
+    "title": "Two Sum II — Sorted Input",
+    "family": "twopointer",
+    "difficulty": 1,
+    "order": 1,
+    "brief": "The input is sorted this time. Return the two indices whose values add to target.",
+    "constraints": ["Input is sorted ascending", "Exactly one valid answer exists"],
+    "skeleton": "def solve(nums, target):\n    left = 0\n    right = len(nums) - 1\n    while left < right:\n        total = nums.get(left) + nums.get(right)\n        {{compare}}\n    return []",
+    "slots": [
+      {
+        "id": "compare",
+        "label": "React to the current sum",
+        "candidates": [
+          {
+            "id": "a",
+            "code": "if total == target:\n            return [left, right]\n        elif total < target:\n            left += 1\n        else:\n            right -= 1",
+            "note": "Each pointer only ever moves inward, never back."
+          },
+          {
+            "id": "b",
+            "code": "if total == target:\n            return [left, right]\n        elif total < target:\n            left += 1\n            right = len(nums) - 1\n        else:\n            right -= 1",
+            "note": "Snaps right back to the end every time left moves, re-walking ground already covered."
+          }
+        ],
+        "correct": ["a", "b"],
+        "optimal": "a"
+      }
+    ],
+    "tests": [
+      { "args": [[2, 7, 11, 15], 9], "expect": [0, 1] },
+      { "args": [[2, 3, 4], 6], "expect": [0, 2] },
+      { "args": [[-1, 0], -1], "expect": [0, 1] }
+    ],
+    "scaling": {
+      "generator": "import random\nrandom.seed(42)\nvals = sorted(random.sample(range(0, n * 100), n))\ntarget = vals[n // 2] + vals[n // 2 + 1] if n > 1 else vals[0] * 2\nargs = [vals, target]",
+      "sizes": [50, 100, 200, 400, 800]
+    },
+    "par": { "time": "O(n)", "space": "O(1)" },
+    "hints": [
+      "The input is already sorted — what does that let you assume about the two extremes?",
+      "If the current sum is too big, which pointer is responsible, and which way should it move?",
+      "Once a pointer has ruled out a position, does it ever need to look at it again?"
+    ],
+    "teaches": {
+      "title": "Sorted input turns hashing into pointers",
+      "body": "The hash-map version of Two Sum spends O(n) extra space remembering what it's seen. When the input is already sorted, there's nothing to remember — the two ends of the array bound the answer, and moving the pointer on the wrong side is always safe, because sorted order guarantees you'll never need to revisit it. Same problem, zero extra space."
+    }
+  },
+  {
+    "id": "twopointer-02",
+    "pack": "twopointer",
+    "title": "Container With Most Water",
+    "family": "twopointer",
+    "difficulty": 2,
+    "order": 2,
+    "brief": "Pick two lines that, with the x-axis, hold the most water. Return the max area.",
+    "constraints": ["Heights are non-negative integers", "At least two lines are given"],
+    "skeleton": "def solve(heights):\n    left = 0\n    right = len(heights) - 1\n    best = 0\n    while left < right:\n        h = min(heights.get(left), heights.get(right))\n        area = h * (right - left)\n        if area > best:\n            best = area\n        {{move}}\n    return best",
+    "slots": [
+      {
+        "id": "move",
+        "label": "Decide which wall to move inward",
+        "candidates": [
+          {
+            "id": "a",
+            "code": "if heights.get(left) < heights.get(right):\n            left += 1\n        else:\n            right -= 1",
+            "note": "Moves whichever wall is shorter — the only one that could improve things."
+          },
+          {
+            "id": "b",
+            "code": "if heights.get(left) < heights.get(right):\n            left += 1\n        else:\n            right -= 1\n        for k in range(left, right):\n            heights.get(k)",
+            "note": "Re-reads the entire remaining window after every single step."
+          }
+        ],
+        "correct": ["a", "b"],
+        "optimal": "a"
+      }
+    ],
+    "tests": [
+      { "args": [[1, 8, 6, 2, 5, 4, 8, 3, 7]], "expect": 49 },
+      { "args": [[1, 1]], "expect": 1 },
+      { "args": [[4, 3, 2, 1, 4]], "expect": 16 }
+    ],
+    "scaling": {
+      "generator": "import random\nrandom.seed(42)\nheights = [random.randint(1, n) for _ in range(n)]\nargs = [heights]",
+      "sizes": [50, 100, 200, 400, 800]
+    },
+    "par": { "time": "O(n)", "space": "O(1)" },
+    "hints": [
+      "The container's height is capped by the shorter of the two lines, no matter how tall the other one is.",
+      "Moving the taller line inward can only shrink the width while the height stays capped — can that ever help?",
+      "You already checked every area with the shorter line at its current position. Do you need to check it again?"
+    ],
+    "teaches": {
+      "title": "The shorter side is the only one that can improve",
+      "body": "Moving the taller wall inward only shrinks the width while the height stays capped at the same or a smaller value — it can never produce a bigger area. Moving the shorter wall is the only move with any chance of finding something taller. That single observation is what turns an O(n²) check-every-pair brute force into O(n)."
+    }
+  }
+]

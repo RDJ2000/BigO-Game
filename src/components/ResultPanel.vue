@@ -41,7 +41,13 @@ useFocusTrap(dialogRef, isOpen, () => emit('close'))
       role="img"
       :aria-label="`${score.stars} out of 3 stars`"
     >
-      <span v-for="i in 3" :key="i" :class="i <= score.stars ? 'text-accent' : 'text-border'">★</span>
+      <span
+        v-for="i in 3"
+        :key="i"
+        class="inline-block"
+        :class="i <= score.stars ? 'text-accent star-pop' : 'text-border'"
+        :style="i <= score.stars ? { animationDelay: `${(i - 1) * 120}ms` } : undefined"
+      >★</span>
     </div>
 
     <template v-if="!result.tests.passed">
@@ -122,3 +128,20 @@ useFocusTrap(dialogRef, isOpen, () => emit('close'))
     </div>
   </div>
 </template>
+
+<style scoped>
+.star-pop {
+  animation: star-pop 400ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+
+@keyframes star-pop {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+</style>

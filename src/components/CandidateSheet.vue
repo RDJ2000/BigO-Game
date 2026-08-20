@@ -1,6 +1,7 @@
 <script setup>
 import { ref, toRef } from 'vue'
 import { useFocusTrap } from '../composables/useFocusTrap'
+import { highlightLine, TONE_CLASS } from '../lib/highlightPython'
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -74,7 +75,7 @@ function onTouchEnd() {
               : 'border-border bg-bg text-text'"
             @click="$emit('select', c.id)"
           >
-            {{ c.code }}
+            <span v-for="(tok, i) in highlightLine(c.code)" :key="i" :class="TONE_CLASS[tok.tone]">{{ tok.text }}</span>
           </button>
         </div>
       </div>

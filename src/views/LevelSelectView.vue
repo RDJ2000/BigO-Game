@@ -37,6 +37,12 @@ function openLevel(level, isUnlocked) {
   if (!isUnlocked) return
   router.push(`/level/${level.id}`)
 }
+
+function categoryProgressPct(cat) {
+  const max = cat.levels.length * 3
+  if (max === 0) return 0
+  return Math.round((progress.starsForLevels(cat.levels) / max) * 100)
+}
 </script>
 
 <template>
@@ -57,7 +63,7 @@ function openLevel(level, isUnlocked) {
           <div class="mb-3 flex items-baseline justify-between">
             <div>
               <h2 class="flex items-center gap-2 text-base font-semibold text-text md:text-lg">
-                <span class="text-accent" aria-hidden="true">{{ cat.glyph }}</span>
+                <span :style="{ color: cat.color }" aria-hidden="true">{{ cat.glyph }}</span>
                 {{ cat.title }}
               </h2>
               <p class="text-xs text-text-dim">{{ cat.blurb }}</p>
@@ -67,17 +73,34 @@ function openLevel(level, isUnlocked) {
             </p>
           </div>
 
+          <div class="mb-3 h-1 overflow-hidden rounded-full bg-surface" role="presentation">
+            <div
+              class="h-full rounded-full transition-[width] duration-300"
+              :style="{ width: `${categoryProgressPct(cat)}%`, backgroundColor: cat.color }"
+            />
+          </div>
+
           <ul class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
             <li v-for="level in cat.levels" :key="level.id">
               <button
                 type="button"
-                class="flex min-h-11 w-full items-center justify-between gap-3 rounded-card border border-border bg-surface p-4 text-left transition-colors disabled:opacity-40 md:h-full md:hover:border-accent"
+                class="flex min-h-11 w-full items-center justify-between gap-3 rounded-card border-y border-r border-l-[3px] border-border bg-surface p-4 text-left transition-colors disabled:opacity-40 md:h-full md:hover:border-y-accent md:hover:border-r-accent"
+                :style="{ borderLeftColor: progress.isUnlocked(level, cat.levels) ? cat.color : undefined }"
                 :disabled="!progress.isUnlocked(level, cat.levels)"
                 @click="openLevel(level, progress.isUnlocked(level, cat.levels))"
               >
                 <div class="min-w-0">
                   <p class="truncate text-sm font-medium text-text">{{ level.title }}</p>
                   <p class="truncate text-xs text-text-dim">{{ level.brief }}</p>
+                  <div class="mt-1.5 flex gap-1" :aria-label="`Difficulty ${level.difficulty} of 3`">
+                    <span
+                      v-for="d in 3"
+                      :key="d"
+                      class="h-1.5 w-1.5 rounded-full"
+                      :class="d <= level.difficulty ? '' : 'bg-border'"
+                      :style="d <= level.difficulty ? { backgroundColor: cat.color } : undefined"
+                    />
+                  </div>
                 </div>
                 <span class="shrink-0 font-code text-sm text-accent" aria-hidden="true">
                   <template v-if="progress.isUnlocked(level, cat.levels)">

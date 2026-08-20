@@ -53,7 +53,7 @@ MAX_TRACE_EVENTS = 500
 
 
 def run_trace(solve, tests):
-    """Replays the first test case with tracing on, for the circuit-reveal
+    """Replays the first test case with tracing on, for the memory-reveal
     animation. Uses the smallest, most illustrative input rather than the
     scaling sizes, so a player can watch every operation happen."""
     t = tests[0]

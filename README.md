@@ -28,6 +28,16 @@ Every submission runs in [Pyodide](https://pyodide.org/) (CPython compiled to We
 - The complexity measurement is deterministic: instrumented data structures (`HashMap`, `HashSet`, `Array`, `Stack`, `Deque`, `Heap`) count every operation they perform, so the same submission produces the same operation counts on every device — no wall-clock timing noise.
 - The same instrumentation doubles as a trace: every call is logged with its actual arguments and return value (`Counter.trace` — struct id, op name, key/index/value as applicable) in chronological order. Scoring uses the weighted op count; the memory-reveal replays the raw call sequence into real structure contents — same instrumentation, two different consumers. A value that's itself another tracked structure (an `Array` stored as a `HashMap` value, as in Group Anagrams) is logged as a `{"__ref__": "Array#3"}` pointer rather than inlined, so the reveal renders it as a link between boxes instead of trying to flatten arbitrary nesting.
 
+## Visual design
+
+The interface stays deliberately minimal — one accent color for anything interactive, hairline borders, no drop shadows — but a few things earn color and motion because they carry information, not decoration:
+
+- **Syntax highlighting** (`src/lib/highlightPython.js`) — a small regex tokenizer, not a real parser, applied to every code surface: the skeleton, filled slots, and candidate options in the bottom sheet. It reuses the app's existing semantic colors for a second purpose rather than adding new hues — keywords get the interactive accent, our tracked structures (`HashMap`, `Array`, ...) get the "good" green since they're the right tool, string/number literals share "warn" the way many editor themes group literals. The code block is meant to be the hero of this UI; flat single-color text was working against that.
+- **Category colors** (`src/lib/categories.js`) — each category gets one hue (used only for its glyph, a 3px card accent border, and progress bars), chosen from the blue–violet–pink range specifically to avoid colliding with the app's semantic meanings for green/amber/red (good/warn/bad). This is wayfinding, not the primary accent — buttons and other interactive elements stay on the single main accent blue everywhere.
+- **Difficulty dots and progress bars** on level-select cards — both already existed as data (`level.difficulty`, star counts) but had no visual representation before.
+- **A star-pop animation** on the result panel — each earned star scales in with a staggered delay. Respects `prefers-reduced-motion` like everything else (the global rule in `style.css` collapses all animation/transition durations to near-zero).
+- **`ParticleField.vue`** on the homepage — a lean canvas background, no dependency, disabled entirely under reduced motion (see below).
+
 ## Stack
 
 | Layer | Choice |
@@ -72,7 +82,7 @@ scripts/                  gen-icons.mjs (regenerates public/icons/* from icon-so
 
 ## Categories
 
-Levels are grouped for display by their `family` field, independent of which pack file they live in — so a category is a UI concept, not a file. Progression is per-category: the first level of every category is open from the start, and each later level needs the previous one (in that same category) to have at least one star. The home screen and `/levels#<family>` both read this grouping via `src/lib/categories.js`.
+Levels are grouped for display by their `family` field, independent of which pack file they live in — so a category is a UI concept, not a file. Each category also carries a `color` (used for its glyph, card accent border, and progress bar — see Visual design below). Progression is per-category: the first level of every category is open from the start, and each later level needs the previous one (in that same category) to have at least one star. The home screen and `/levels#<family>` both read this grouping via `src/lib/categories.js`.
 
 | Family | Title | Levels |
 |---|---|---|
@@ -80,8 +90,9 @@ Levels are grouped for display by their `family` field, independent of which pac
 | `window` | Sliding Window | Longest Substring Without Repeating Characters |
 | `stack` | Stacks | Valid Parentheses, Daily Temperatures, Evaluate Reverse Polish Notation |
 | `heap` | Heaps | Kth Largest Element in an Array, Last Stone Weight |
+| `twopointer` | Two Pointers | Two Sum II — Sorted Input, Container With Most Water |
 
-Daily Temperatures deliberately mirrors the sliding-window level's amortization surprise, but with a stack: the resolve-loop looks O(n²), and a distractor that re-scans the stack on every pop actually *is* O(n²) — while the real amortized solution stays O(n) on the same adversarial input. Kth Largest Element pairs with Valid Anagram's bounded-space lesson: capping the heap at a fixed `k` turns a heap-of-everything's O(n log n) into O(n) time *and* O(1) space.
+Daily Temperatures deliberately mirrors the sliding-window level's amortization surprise, but with a stack: the resolve-loop looks O(n²), and a distractor that re-scans the stack on every pop actually *is* O(n²) — while the real amortized solution stays O(n) on the same adversarial input. Kth Largest Element pairs with Valid Anagram's bounded-space lesson: capping the heap at a fixed `k` turns a heap-of-everything's O(n log n) into O(n) time *and* O(1) space. Two Sum II is a deliberate callback to the very first level: same problem, but because the input is sorted, two pointers replace the hash map entirely — O(n) time with **zero** extra space instead of O(n).
 
 ## Adding a level
 
@@ -124,6 +135,7 @@ Vitest, no DOM/component testing — the suite covers the pure logic the scoring
 - `validateLevel.test.js` — schema and semantic validation run against the actual files in `public/levels/`, not fixtures, so a broken level fails the suite immediately.
 - `useScoring.test.js` — the star-award rules (3/2/1, never rewarding an incorrect solution).
 - `traceState.test.js` — state reconstruction for every structure type (overwrite-in-place vs duplicate on a repeated key, dedup on a repeated set-add, LIFO/FIFO ordering, nested-ref pointers), plus `describeEvent`/`formatValue`.
+- `highlightPython.test.js` — tokenization round-trips (concatenating token text always reproduces the original line exactly), keyword/builtin/string/number/comment classification, and edge cases like an apostrophe inside a string or a number embedded in an identifier.
 
 ## Accessibility
 
@@ -145,4 +157,4 @@ npm run preview
 
 ## Current scope
 
-Three packs, ten levels, across four categories (see above). Slot-filling only — no free-form code editing yet (editable code would bypass the instrumented structures the whole scoring model depends on). See `public/levels/*.json` for the level content and `src/python/runtime.py` for the instrumented structures each level is built on.
+Four packs, twelve levels, across five categories (see above). Slot-filling only — no free-form code editing yet (editable code would bypass the instrumented structures the whole scoring model depends on). See `public/levels/*.json` for the level content and `src/python/runtime.py` for the instrumented structures each level is built on.

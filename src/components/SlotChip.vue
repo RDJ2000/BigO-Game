@@ -1,4 +1,6 @@
 <script setup>
+import { highlightLine, TONE_CLASS } from '../lib/highlightPython'
+
 defineProps({
   filled: { type: Boolean, default: false },
   code: { type: String, default: '' },
@@ -17,7 +19,9 @@ defineEmits(['tap'])
     :aria-label="filled ? `Slot filled: ${code}` : 'Tap to fill this slot'"
     @click="$emit('tap')"
   >
-    <span v-if="filled">{{ code }}</span>
+    <template v-if="filled">
+      <span v-for="(tok, i) in highlightLine(code)" :key="i" :class="TONE_CLASS[tok.tone]">{{ tok.text }}</span>
+    </template>
     <span v-else>tap to fill</span>
   </button>
 </template>

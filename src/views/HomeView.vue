@@ -41,7 +41,7 @@ const FEATURES = [
   },
   {
     title: 'Watch it run',
-    body: 'Every result replays as a circuit: a pulse travels through the data structures your code actually touched, in the order it touched them.',
+    body: 'Every result replays as real memory — array cells, hashmap rows, a stack growing and shrinking — updating live as playback steps through the actual operations your code performed.',
   },
 ]
 </script>
@@ -118,12 +118,22 @@ const FEATURES = [
             v-for="cat in categories"
             :key="cat.family"
             :to="`/levels#${cat.family}`"
-            class="flex min-h-11 items-center gap-3 rounded-card border border-border bg-surface p-4 transition-colors md:hover:border-accent"
+            class="flex min-h-11 items-center gap-3 rounded-card border-y border-r border-l-[3px] border-border bg-surface p-4 transition-colors md:hover:border-y-accent md:hover:border-r-accent"
+            :style="{ borderLeftColor: cat.color }"
           >
-            <span class="text-lg text-accent" aria-hidden="true">{{ cat.glyph }}</span>
+            <span class="text-lg" :style="{ color: cat.color }" aria-hidden="true">{{ cat.glyph }}</span>
             <span class="min-w-0 flex-1">
               <span class="block text-sm font-medium text-text">{{ cat.title }}</span>
               <span class="block truncate text-xs text-text-dim">{{ cat.blurb }}</span>
+              <span class="mt-1.5 block h-1 overflow-hidden rounded-full bg-bg">
+                <span
+                  class="block h-full rounded-full"
+                  :style="{
+                    width: `${Math.round((progress.starsForLevels(cat.levels) / (cat.levels.length * 3 || 1)) * 100)}%`,
+                    backgroundColor: cat.color,
+                  }"
+                />
+              </span>
             </span>
             <span class="shrink-0 font-code text-xs text-text-dim">
               {{ progress.starsForLevels(cat.levels) }}/{{ cat.levels.length * 3 }}★
