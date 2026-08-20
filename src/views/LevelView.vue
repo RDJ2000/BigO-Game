@@ -101,79 +101,91 @@ function goBack() {
     </button>
   </div>
 
-  <div v-else-if="session.level" class="flex min-h-screen flex-col pb-28">
-    <header class="flex items-center gap-3 border-b border-border p-4">
-      <button
-        type="button"
-        aria-label="Back to levels"
-        class="flex h-11 w-11 items-center justify-center rounded-chip text-text"
-        @click="goBack"
-      >
-        ←
-      </button>
-      <h1 class="flex-1 truncate text-base font-semibold text-text">{{ session.level.title }}</h1>
-      <span class="text-lg text-accent" aria-hidden="true">
-        <span v-for="i in 3" :key="i" :class="i <= progress.starsFor(session.level.id) ? '' : 'text-border'">★</span>
-      </span>
-      <button
-        type="button"
-        aria-label="Hints"
-        class="flex h-11 w-11 items-center justify-center rounded-chip text-text-dim"
-        @click="hintsOpen = !hintsOpen"
-      >
-        ?
-      </button>
+  <div v-else-if="session.level" class="flex min-h-screen flex-col pb-32">
+    <header class="border-b border-border">
+      <div class="mx-auto flex max-w-2xl items-center gap-3 p-4">
+        <button
+          type="button"
+          aria-label="Back to levels"
+          class="flex h-11 w-11 items-center justify-center rounded-chip text-text"
+          @click="goBack"
+        >
+          ←
+        </button>
+        <h1 class="flex-1 truncate text-base font-semibold text-text md:text-lg">{{ session.level.title }}</h1>
+        <span class="text-lg text-accent" aria-hidden="true">
+          <span v-for="i in 3" :key="i" :class="i <= progress.starsFor(session.level.id) ? '' : 'text-border'">★</span>
+        </span>
+        <button
+          type="button"
+          aria-label="Hints"
+          class="flex h-11 w-11 items-center justify-center rounded-chip text-text-dim"
+          @click="hintsOpen = !hintsOpen"
+        >
+          ?
+        </button>
+      </div>
     </header>
 
-    <section class="border-b border-border p-4">
-      <button
-        type="button"
-        class="flex w-full items-start justify-between gap-2 text-left"
-        @click="briefExpanded = !briefExpanded"
-      >
-        <p class="text-sm leading-6 text-text-dim" :class="{ 'line-clamp-1': !briefExpanded }">
-          {{ session.level.brief }}
-        </p>
-        <span class="shrink-0 text-text-dim">{{ briefExpanded ? '−' : '+' }}</span>
-      </button>
-      <ul v-if="briefExpanded && session.level.constraints.length" class="mt-2 list-disc pl-5 text-xs text-text-dim">
-        <li v-for="c in session.level.constraints" :key="c">{{ c }}</li>
-      </ul>
+    <section class="border-b border-border">
+      <div class="mx-auto max-w-2xl p-4">
+        <button
+          type="button"
+          class="flex min-h-11 w-full items-start justify-between gap-2 text-left"
+          @click="briefExpanded = !briefExpanded"
+        >
+          <p class="text-sm leading-6 text-text-dim" :class="{ 'line-clamp-1': !briefExpanded }">
+            {{ session.level.brief }}
+          </p>
+          <span class="shrink-0 text-text-dim">{{ briefExpanded ? '−' : '+' }}</span>
+        </button>
+        <ul v-if="briefExpanded && session.level.constraints.length" class="mt-2 list-disc pl-5 text-xs text-text-dim">
+          <li v-for="c in session.level.constraints" :key="c">{{ c }}</li>
+        </ul>
+      </div>
     </section>
 
-    <section v-if="hintsOpen" class="border-b border-border p-4">
-      <HintLadder :hints="session.level.hints" />
+    <section v-if="hintsOpen" class="border-b border-border">
+      <div class="mx-auto max-w-2xl p-4">
+        <HintLadder :hints="session.level.hints" />
+      </div>
     </section>
 
     <section class="flex-1 p-4">
-      <CodeCard
-        :skeleton="session.level.skeleton"
-        :values="session.slotValues"
-        :candidate-code="session.candidateCode"
-        @tap-slot="openSlot"
-      />
+      <div class="mx-auto max-w-2xl">
+        <CodeCard
+          :skeleton="session.level.skeleton"
+          :values="session.slotValues"
+          :candidate-code="session.candidateCode"
+          @tap-slot="openSlot"
+        />
+      </div>
     </section>
 
-    <div v-if="session.errorMessage" class="mx-4 mb-4 rounded-card border border-bad bg-surface p-3 text-sm text-bad">
-      {{ session.errorMessage }}
+    <div v-if="session.errorMessage" class="mx-auto mb-4 w-full max-w-2xl px-4">
+      <div class="rounded-card border border-bad bg-surface p-3 text-sm text-bad">
+        {{ session.errorMessage }}
+      </div>
     </div>
 
     <footer
-      class="fixed inset-x-0 bottom-0 border-t border-border bg-bg px-4 pt-4"
-      style="padding-bottom: max(1rem, env(safe-area-inset-bottom))"
+      class="fixed inset-x-0 bottom-0 border-t border-border bg-bg"
+      style="padding-bottom: max(0px, env(safe-area-inset-bottom))"
     >
-      <div class="mb-3 flex justify-center gap-6 text-xs text-text-dim">
-        <span>Target: <span class="font-code text-text">{{ session.level.par.time }}</span> time</span>
-        <span><span class="font-code text-text">{{ session.level.par.space }}</span> space</span>
+      <div class="mx-auto max-w-2xl px-4 pt-4 pb-4">
+        <div class="mb-3 flex justify-center gap-6 text-xs text-text-dim">
+          <span>Target: <span class="font-code text-text">{{ session.level.par.time }}</span> time</span>
+          <span><span class="font-code text-text">{{ session.level.par.space }}</span> space</span>
+        </div>
+        <button
+          type="button"
+          class="min-h-11 w-full rounded-card bg-accent px-4 py-3 text-base font-medium text-bg disabled:opacity-40 md:mx-auto md:block md:w-64"
+          :disabled="!session.allSlotsFilled || session.status === 'running'"
+          @click="handleRun"
+        >
+          {{ session.status === 'running' ? 'Running…' : 'Run' }}
+        </button>
       </div>
-      <button
-        type="button"
-        class="min-h-11 w-full rounded-card bg-accent px-4 py-3 text-base font-medium text-bg disabled:opacity-40"
-        :disabled="!session.allSlotsFilled || session.status === 'running'"
-        @click="handleRun"
-      >
-        {{ session.status === 'running' ? 'Running…' : 'Run' }}
-      </button>
     </footer>
 
     <CandidateSheet

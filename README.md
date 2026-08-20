@@ -41,6 +41,14 @@ Every submission runs in [Pyodide](https://pyodide.org/) (CPython compiled to We
 | Content | JSON level packs, validated against a schema at load time |
 | PWA / offline | `vite-plugin-pwa` (Workbox) — precaches the app shell, runtime-caches the Pyodide CDN bundle and level packs, installable via a real manifest + icon set |
 
+## Responsive design
+
+The core loop (`LevelView`, `CandidateSheet`, `ResultPanel`) is still designed mobile-first — one-handed, bottom sheets, 44px targets — but everything now scales up cleanly through Tailwind breakpoints rather than staying pinned to a phone-width column:
+
+- `HomeView` and `LevelSelectView` gain a wider max-width and multi-column grids (features, categories, level lists) from `sm:`/`lg:` up, with the homepage hero going two-column (copy + live demo side by side) at `md:`.
+- `CandidateSheet` and `ResultPanel` stay bottom sheets on phones, but at `sm:` and up they cap at `max-w-lg`, center via `mx-auto` (not `transform`, so it doesn't fight the slide-in/drag-to-dismiss animations), and round all four corners instead of just the top — reading as a floating modal rather than an edge-to-edge sheet.
+- `HomeView`'s background is a lightweight canvas particle field (`ParticleField.vue`, no dependency — plain `requestAnimationFrame` and `<canvas>`), capped at 70 particles and disabled entirely under `prefers-reduced-motion`.
+
 ## Project layout
 
 ```
@@ -54,7 +62,8 @@ src/
   composables/            usePyodide, useLevel, useScoring
   stores/                 session.js (current run), progress.js (stars/unlocks, per-category)
   components/             CodeCard, SlotChip, CandidateSheet, ResultPanel,
-                          ComplexityBadge, GrowthChart, HintLadder, CircuitReveal, HomeDemo
+                          ComplexityBadge, GrowthChart, HintLadder, CircuitReveal,
+                          HomeDemo, ParticleField
   views/                  HomeView, LevelSelectView, LevelView
 scripts/                  gen-icons.mjs (regenerates public/icons/* from icon-source.svg via sharp)
 ```

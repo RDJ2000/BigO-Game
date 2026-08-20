@@ -43,7 +43,7 @@ function onTouchEnd() {
     <Transition name="sheet-slide">
       <div
         v-if="open"
-        class="fixed inset-x-0 bottom-0 z-50 max-h-[75vh] overflow-y-auto rounded-t-sheet border-t border-border bg-surface p-4"
+        class="fixed inset-x-0 bottom-0 z-50 max-h-[75vh] overflow-y-auto rounded-t-sheet border-t border-border bg-surface p-4 sm:mx-auto sm:mb-6 sm:max-w-lg sm:rounded-sheet sm:border"
         style="padding-bottom: max(2rem, env(safe-area-inset-bottom))"
         role="dialog"
         :aria-label="`Choose code for: ${slotLabel}`"

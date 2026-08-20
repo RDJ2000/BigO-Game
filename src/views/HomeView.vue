@@ -5,6 +5,7 @@ import { loadAllLevels } from '../composables/useLevel'
 import { useProgressStore } from '../stores/progress'
 import { groupByCategory } from '../lib/categories'
 import HomeDemo from '../components/HomeDemo.vue'
+import ParticleField from '../components/ParticleField.vue'
 
 const progress = useProgressStore()
 const levels = ref([])
@@ -46,96 +47,101 @@ const FEATURES = [
 </script>
 
 <template>
-  <div class="mx-auto flex min-h-screen max-w-md flex-col px-5 pt-10 pb-16">
-    <!-- Hero -->
-    <section class="mb-10 text-center">
-      <div
-        class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-card border border-border bg-surface font-code text-3xl font-bold text-accent"
-        aria-hidden="true"
-      >
-        O
-      </div>
-      <h1 class="mb-2 text-3xl font-semibold tracking-tight text-text">BigO</h1>
-      <p class="mx-auto mb-1 max-w-xs text-text-dim">
-        Fill the slots. Watch real Python run. Get scored on what your code actually costs.
-      </p>
+  <ParticleField />
 
-      <p v-if="!loading && hasProgress" class="mt-3 font-code text-xs text-text-dim">
-        {{ progress.totalStars }} / {{ totalPossible }}★ earned so far
-      </p>
+  <div class="relative z-0 flex min-h-screen flex-col px-5 pt-10 pb-16 md:px-10 lg:px-16">
+    <div class="mx-auto w-full max-w-md md:max-w-4xl">
+      <!-- Hero -->
+      <section class="mb-10 text-center md:mb-16 md:flex md:items-center md:gap-12 md:text-left">
+        <div class="md:flex-1">
+          <div
+            class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-card border border-border bg-surface font-code text-3xl font-bold text-accent md:mx-0"
+            aria-hidden="true"
+          >
+            O
+          </div>
+          <h1 class="mb-2 text-3xl font-semibold tracking-tight text-text md:text-5xl">BigO</h1>
+          <p class="mx-auto mb-1 max-w-xs text-text-dim md:mx-0 md:max-w-sm md:text-lg">
+            Fill the slots. Watch real Python run. Get scored on what your code actually costs.
+          </p>
 
-      <RouterLink
-        to="/levels"
-        class="mt-6 inline-flex min-h-11 items-center justify-center rounded-card bg-accent px-8 py-3 text-base font-medium text-bg"
-      >
-        {{ hasProgress ? 'Continue' : 'Start playing' }}
-      </RouterLink>
-    </section>
+          <p v-if="!loading && hasProgress" class="mt-3 font-code text-xs text-text-dim">
+            {{ progress.totalStars }} / {{ totalPossible }}★ earned so far
+          </p>
 
-    <!-- Live demo -->
-    <section class="mb-10">
-      <p class="mb-3 text-center text-xs tracking-wide text-text-dim uppercase">What a run looks like</p>
-      <HomeDemo />
-    </section>
+          <RouterLink
+            to="/levels"
+            class="mt-6 inline-flex min-h-11 items-center justify-center rounded-card bg-accent px-8 py-3 text-base font-medium text-bg"
+          >
+            {{ hasProgress ? 'Continue' : 'Start playing' }}
+          </RouterLink>
+        </div>
 
-    <!-- How it works -->
-    <section class="mb-10">
-      <p class="mb-4 text-center text-xs tracking-wide text-text-dim uppercase">How it works</p>
-      <ol class="flex flex-col gap-4">
-        <li class="flex gap-3">
-          <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border font-code text-xs text-accent">1</span>
-          <p class="text-sm text-text-dim"><span class="text-text">Fill the blanks</span> in a real Python skeleton by tapping a slot and picking from a bottom sheet.</p>
-        </li>
-        <li class="flex gap-3">
-          <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border font-code text-xs text-accent">2</span>
-          <p class="text-sm text-text-dim"><span class="text-text">Hit Run.</span> Your code executes for real, against tests, then again at five input sizes.</p>
-        </li>
-        <li class="flex gap-3">
-          <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border font-code text-xs text-accent">3</span>
-          <p class="text-sm text-text-dim"><span class="text-text">See the curve.</span> Operation counts, a growth chart, and a replay of exactly what ran — then the lesson.</p>
-        </li>
-      </ol>
-    </section>
+        <div class="mt-10 md:mt-0 md:w-96 md:shrink-0">
+          <p class="mb-3 text-center text-xs tracking-wide text-text-dim uppercase md:text-left">What a run looks like</p>
+          <HomeDemo />
+        </div>
+      </section>
 
-    <!-- Features -->
-    <section class="mb-10 grid grid-cols-1 gap-3">
-      <div v-for="f in FEATURES" :key="f.title" class="rounded-card border border-border bg-surface p-4">
-        <p class="mb-1 text-sm font-semibold text-text">{{ f.title }}</p>
-        <p class="text-sm leading-6 text-text-dim">{{ f.body }}</p>
-      </div>
-    </section>
+      <!-- How it works -->
+      <section class="mb-10 md:mb-16">
+        <p class="mb-4 text-center text-xs tracking-wide text-text-dim uppercase">How it works</p>
+        <ol class="mx-auto flex max-w-md flex-col gap-4 md:max-w-none md:flex-row md:gap-6">
+          <li class="flex gap-3 md:flex-1 md:flex-col md:gap-2">
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border font-code text-xs text-accent">1</span>
+            <p class="text-sm text-text-dim"><span class="text-text">Fill the blanks</span> in a real Python skeleton by tapping a slot and picking from a bottom sheet.</p>
+          </li>
+          <li class="flex gap-3 md:flex-1 md:flex-col md:gap-2">
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border font-code text-xs text-accent">2</span>
+            <p class="text-sm text-text-dim"><span class="text-text">Hit Run.</span> Your code executes for real, against tests, then again at five input sizes.</p>
+          </li>
+          <li class="flex gap-3 md:flex-1 md:flex-col md:gap-2">
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border font-code text-xs text-accent">3</span>
+            <p class="text-sm text-text-dim"><span class="text-text">See the curve.</span> Operation counts, a growth chart, and a replay of exactly what ran — then the lesson.</p>
+          </li>
+        </ol>
+      </section>
 
-    <!-- Categories -->
-    <section v-if="!loading && categories.length" class="mb-6">
-      <p class="mb-3 text-center text-xs tracking-wide text-text-dim uppercase">Categories</p>
-      <div class="flex flex-col gap-3">
-        <RouterLink
-          v-for="cat in categories"
-          :key="cat.family"
-          :to="`/levels#${cat.family}`"
-          class="flex min-h-11 items-center gap-3 rounded-card border border-border bg-surface p-4"
+      <!-- Features -->
+      <section class="mb-10 grid grid-cols-1 gap-3 sm:grid-cols-2 md:mb-16 lg:grid-cols-4">
+        <div v-for="f in FEATURES" :key="f.title" class="rounded-card border border-border bg-surface p-4">
+          <p class="mb-1 text-sm font-semibold text-text">{{ f.title }}</p>
+          <p class="text-sm leading-6 text-text-dim">{{ f.body }}</p>
+        </div>
+      </section>
+
+      <!-- Categories -->
+      <section v-if="!loading && categories.length" class="mb-6">
+        <p class="mb-3 text-center text-xs tracking-wide text-text-dim uppercase">Categories</p>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <RouterLink
+            v-for="cat in categories"
+            :key="cat.family"
+            :to="`/levels#${cat.family}`"
+            class="flex min-h-11 items-center gap-3 rounded-card border border-border bg-surface p-4 transition-colors md:hover:border-accent"
+          >
+            <span class="text-lg text-accent" aria-hidden="true">{{ cat.glyph }}</span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-sm font-medium text-text">{{ cat.title }}</span>
+              <span class="block truncate text-xs text-text-dim">{{ cat.blurb }}</span>
+            </span>
+            <span class="shrink-0 font-code text-xs text-text-dim">
+              {{ progress.starsForLevels(cat.levels) }}/{{ cat.levels.length * 3 }}★
+            </span>
+          </RouterLink>
+        </div>
+      </section>
+
+      <footer class="mt-auto pt-6 text-center text-xs text-text-dim">
+        <a
+          href="https://github.com/RDJ2000/BigO-Game"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex min-h-11 items-center justify-center px-2 underline decoration-border underline-offset-4"
         >
-          <span class="text-lg text-accent" aria-hidden="true">{{ cat.glyph }}</span>
-          <span class="min-w-0 flex-1">
-            <span class="block text-sm font-medium text-text">{{ cat.title }}</span>
-            <span class="block truncate text-xs text-text-dim">{{ cat.blurb }}</span>
-          </span>
-          <span class="shrink-0 font-code text-xs text-text-dim">
-            {{ progress.starsForLevels(cat.levels) }}/{{ cat.levels.length * 3 }}★
-          </span>
-        </RouterLink>
-      </div>
-    </section>
-
-    <footer class="mt-auto pt-6 text-center text-xs text-text-dim">
-      <a
-        href="https://github.com/RDJ2000/BigO-Game"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="inline-flex min-h-11 items-center justify-center px-2 underline decoration-border underline-offset-4"
-      >
-        View source on GitHub
-      </a>
-    </footer>
+          View source on GitHub
+        </a>
+      </footer>
+    </div>
   </div>
 </template>

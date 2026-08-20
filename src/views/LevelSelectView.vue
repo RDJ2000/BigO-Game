@@ -40,54 +40,56 @@ function openLevel(level, isUnlocked) {
 </script>
 
 <template>
-  <div class="min-h-screen p-4">
-    <header class="mb-5 flex items-center gap-3">
-      <RouterLink to="/" aria-label="Home" class="flex h-11 w-11 items-center justify-center rounded-chip text-text">
-        ←
-      </RouterLink>
-      <h1 class="text-lg font-semibold text-text">Levels</h1>
-    </header>
+  <div class="min-h-screen p-4 md:p-8">
+    <div class="mx-auto w-full max-w-md md:max-w-4xl">
+      <header class="mb-5 flex items-center gap-3 md:mb-8">
+        <RouterLink to="/" aria-label="Home" class="flex h-11 w-11 items-center justify-center rounded-chip text-text">
+          ←
+        </RouterLink>
+        <h1 class="text-lg font-semibold text-text md:text-xl">Levels</h1>
+      </header>
 
-    <div v-if="loading" class="p-6 text-center text-text-dim">Loading…</div>
-    <div v-else-if="loadError" class="p-6 text-center text-bad">{{ loadError }}</div>
+      <div v-if="loading" class="p-6 text-center text-text-dim">Loading…</div>
+      <div v-else-if="loadError" class="p-6 text-center text-bad">{{ loadError }}</div>
 
-    <div v-else class="flex flex-col gap-8">
-      <section v-for="cat in categories" :key="cat.family" :id="cat.family">
-        <div class="mb-3 flex items-baseline justify-between">
-          <div>
-            <h2 class="flex items-center gap-2 text-base font-semibold text-text">
-              <span class="text-accent" aria-hidden="true">{{ cat.glyph }}</span>
-              {{ cat.title }}
-            </h2>
-            <p class="text-xs text-text-dim">{{ cat.blurb }}</p>
+      <div v-else class="flex flex-col gap-8 md:gap-10">
+        <section v-for="cat in categories" :key="cat.family" :id="cat.family">
+          <div class="mb-3 flex items-baseline justify-between">
+            <div>
+              <h2 class="flex items-center gap-2 text-base font-semibold text-text md:text-lg">
+                <span class="text-accent" aria-hidden="true">{{ cat.glyph }}</span>
+                {{ cat.title }}
+              </h2>
+              <p class="text-xs text-text-dim">{{ cat.blurb }}</p>
+            </div>
+            <p class="shrink-0 font-code text-xs text-text-dim">
+              {{ progress.starsForLevels(cat.levels) }} / {{ cat.levels.length * 3 }}★
+            </p>
           </div>
-          <p class="shrink-0 font-code text-xs text-text-dim">
-            {{ progress.starsForLevels(cat.levels) }} / {{ cat.levels.length * 3 }}★
-          </p>
-        </div>
 
-        <ul class="flex flex-col gap-3">
-          <li v-for="level in cat.levels" :key="level.id">
-            <button
-              type="button"
-              class="flex min-h-11 w-full items-center justify-between gap-3 rounded-card border border-border bg-surface p-4 text-left disabled:opacity-40"
-              :disabled="!progress.isUnlocked(level, cat.levels)"
-              @click="openLevel(level, progress.isUnlocked(level, cat.levels))"
-            >
-              <div class="min-w-0">
-                <p class="truncate text-sm font-medium text-text">{{ level.title }}</p>
-                <p class="truncate text-xs text-text-dim">{{ level.brief }}</p>
-              </div>
-              <span class="shrink-0 font-code text-sm text-accent" aria-hidden="true">
-                <template v-if="progress.isUnlocked(level, cat.levels)">
-                  <span v-for="s in 3" :key="s" :class="s <= progress.starsFor(level.id) ? '' : 'text-border'">★</span>
-                </template>
-                <template v-else>🔒</template>
-              </span>
-            </button>
-          </li>
-        </ul>
-      </section>
+          <ul class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+            <li v-for="level in cat.levels" :key="level.id">
+              <button
+                type="button"
+                class="flex min-h-11 w-full items-center justify-between gap-3 rounded-card border border-border bg-surface p-4 text-left transition-colors disabled:opacity-40 md:h-full md:hover:border-accent"
+                :disabled="!progress.isUnlocked(level, cat.levels)"
+                @click="openLevel(level, progress.isUnlocked(level, cat.levels))"
+              >
+                <div class="min-w-0">
+                  <p class="truncate text-sm font-medium text-text">{{ level.title }}</p>
+                  <p class="truncate text-xs text-text-dim">{{ level.brief }}</p>
+                </div>
+                <span class="shrink-0 font-code text-sm text-accent" aria-hidden="true">
+                  <template v-if="progress.isUnlocked(level, cat.levels)">
+                    <span v-for="s in 3" :key="s" :class="s <= progress.starsFor(level.id) ? '' : 'text-border'">★</span>
+                  </template>
+                  <template v-else>🔒</template>
+                </span>
+              </button>
+            </li>
+          </ul>
+        </section>
+      </div>
     </div>
   </div>
 </template>
