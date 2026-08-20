@@ -13,14 +13,20 @@ export const useProgressStore = defineStore('progress', {
   getters: {
     starsFor: (state) => (levelId) => state.stars[levelId] ?? 0,
 
-    isUnlocked: (state) => (level, allLevelsInPack) => {
-      const index = allLevelsInPack.findIndex((l) => l.id === level.id)
+    // `levelGroup` is whatever chain this level gates against — typically all
+    // levels in the same category, in order. The first level of any group is
+    // always open; each later one needs the previous to have any star.
+    isUnlocked: (state) => (level, levelGroup) => {
+      const index = levelGroup.findIndex((l) => l.id === level.id)
       if (index <= 0) return true
-      const prev = allLevelsInPack[index - 1]
+      const prev = levelGroup[index - 1]
       return (state.stars[prev.id] ?? 0) > 0
     },
 
     totalStars: (state) => Object.values(state.stars).reduce((a, b) => a + b, 0),
+
+    starsForLevels: (state) => (levels) =>
+      levels.reduce((sum, l) => sum + (state.stars[l.id] ?? 0), 0),
   },
 
   actions: {

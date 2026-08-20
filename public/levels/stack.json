@@ -1,0 +1,193 @@
+[
+  {
+    "id": "stack-01",
+    "pack": "stack",
+    "title": "Valid Parentheses",
+    "family": "stack",
+    "difficulty": 1,
+    "order": 1,
+    "brief": "Return true if every bracket in the string is properly closed and nested.",
+    "constraints": ["String contains only ( ) [ ] { }", "Empty string is valid"],
+    "skeleton": "def solve(s):\n    stack = Stack()\n    pairs = {')': '(', ']': '[', '}': '{'}\n    for i in range(len(s)):\n        c = s[i]\n        if c in pairs:\n            {{close}}\n        else:\n            {{open}}\n    return stack.empty()",
+    "slots": [
+      {
+        "id": "close",
+        "label": "Handle a closing bracket",
+        "candidates": [
+          {
+            "id": "a",
+            "code": "if stack.empty() or stack.pop() != pairs[c]:\n                return False",
+            "note": "Fails if there's nothing to match, or the top doesn't fit."
+          },
+          {
+            "id": "b",
+            "code": "stack.pop()",
+            "note": "Pops without checking what it popped — or whether there was anything to pop."
+          }
+        ],
+        "correct": ["a"],
+        "optimal": "a"
+      },
+      {
+        "id": "open",
+        "label": "Handle an opening bracket",
+        "candidates": [
+          { "id": "a", "code": "stack.push(c)", "note": "Remember it, so a later close can check against it." },
+          { "id": "b", "code": "pass", "note": "Nothing remembered — every close will find an empty stack." }
+        ],
+        "correct": ["a"],
+        "optimal": "a"
+      }
+    ],
+    "tests": [
+      { "args": ["()"], "expect": true },
+      { "args": ["()[]{}"], "expect": true },
+      { "args": ["(]"], "expect": false },
+      { "args": ["([)]"], "expect": false },
+      { "args": ["{[]}"], "expect": true },
+      { "args": ["("], "expect": false }
+    ],
+    "scaling": {
+      "generator": "import random\nrandom.seed(42)\npairs_list = ['()', '[]', '{}']\nhalf = max(1, n // 2)\nopens = ''.join(pairs_list[i % 3][0] for i in range(half))\ncloses = ''.join(pairs_list[i % 3][1] for i in range(half))\ns = opens + closes[::-1]\nargs = [s]",
+      "sizes": [50, 100, 200, 400, 800]
+    },
+    "par": { "time": "O(n)", "space": "O(n)" },
+    "hints": [
+      "A closing bracket needs to match the most recently opened one — not just any earlier one.",
+      "What data structure naturally gives you back 'the most recent thing' first?",
+      "An empty stack when you expect to close something is itself an error."
+    ],
+    "teaches": {
+      "title": "Last in, first out",
+      "body": "Nesting is exactly what a stack is built for: the most recently opened bracket must be the next one closed. Push on open, pop-and-compare on close — if the top of the stack (or the absence of one) doesn't match, the string is already invalid."
+    }
+  },
+  {
+    "id": "stack-02",
+    "pack": "stack",
+    "title": "Daily Temperatures",
+    "family": "stack",
+    "difficulty": 2,
+    "order": 2,
+    "brief": "For each day, how many days until a warmer temperature? 0 if never.",
+    "constraints": ["Temperatures are positive integers", "Answer has the same length as the input"],
+    "skeleton": "def solve(temps):\n    result = Array([0] * len(temps))\n    stack = Stack()\n    for i in range(len(temps)):\n        t = temps.get(i)\n        {{resolve}}\n        {{push}}\n    return result.to_list()",
+    "slots": [
+      {
+        "id": "resolve",
+        "label": "Resolve any colder days waiting on the stack",
+        "candidates": [
+          {
+            "id": "a",
+            "code": "while not stack.empty() and temps.get(stack.peek()) < t:\n            j = stack.pop()\n            result.set(j, i - j)",
+            "note": "Pops each waiting day exactly once, the moment a warmer day arrives."
+          },
+          {
+            "id": "b",
+            "code": "while not stack.empty() and temps.get(stack.peek()) < t:\n            j = stack.pop()\n            for k in range(i):\n                temps.get(k)\n            result.set(j, i - j)",
+            "note": "Re-reads every day seen so far before finishing each pop."
+          }
+        ],
+        "correct": ["a", "b"],
+        "optimal": "a"
+      },
+      {
+        "id": "push",
+        "label": "Remember today, waiting for a warmer day",
+        "candidates": [
+          { "id": "a", "code": "stack.push(i)", "note": "So a future warmer day can resolve it." },
+          { "id": "b", "code": "pass", "note": "Today is forgotten — nothing can ever resolve it." }
+        ],
+        "correct": ["a"],
+        "optimal": "a"
+      }
+    ],
+    "tests": [
+      { "args": [[73, 74, 75, 71, 69, 72, 76, 73]], "expect": [1, 1, 4, 2, 1, 1, 0, 0] },
+      { "args": [[30, 40, 50, 60]], "expect": [1, 1, 1, 0] },
+      { "args": [[30, 60, 90]], "expect": [1, 1, 0] }
+    ],
+    "scaling": {
+      "generator": "temps = list(range(n, 0, -1))\ntemps.append(n + 100)\nargs = [temps]",
+      "sizes": [50, 100, 200, 400, 800]
+    },
+    "par": { "time": "O(n)", "space": "O(n)" },
+    "hints": [
+      "Each day gets pushed onto the stack once. How many times can it possibly get popped?",
+      "Don't re-verify what you already resolved — trust the stack's invariant.",
+      "Add up every pop across the whole run, not per day — what's the total?"
+    ],
+    "teaches": {
+      "title": "Amortization, again — this time with a stack",
+      "body": "Same idea as a sliding window: every day is pushed exactly once and popped at most once, so total work across the whole run is at most 2n — even though a single warm day can trigger a long chain of pops. Push once, pop at most once: that's amortized O(n), whatever structure is doing the pushing."
+    }
+  },
+  {
+    "id": "stack-03",
+    "pack": "stack",
+    "title": "Evaluate Reverse Polish Notation",
+    "family": "stack",
+    "difficulty": 2,
+    "order": 3,
+    "brief": "Evaluate an arithmetic expression written in postfix (Reverse Polish) notation.",
+    "constraints": ["Tokens are numbers or one of + - * /", "Division truncates toward zero"],
+    "skeleton": "def solve(tokens):\n    stack = Stack()\n    ops = {'+', '-', '*', '/'}\n    for i in range(len(tokens)):\n        tok = tokens.get(i)\n        if tok in ops:\n            {{operands}}\n            {{combine}}\n        else:\n            stack.push(int(tok))\n    return stack.pop()",
+    "slots": [
+      {
+        "id": "operands",
+        "label": "Pull the two operands off the stack",
+        "candidates": [
+          {
+            "id": "a",
+            "code": "b = stack.pop()\n            a = stack.pop()",
+            "note": "The most recent value is the right-hand side."
+          },
+          {
+            "id": "b",
+            "code": "a = stack.pop()\n            b = stack.pop()",
+            "note": "Swaps which operand is which."
+          }
+        ],
+        "correct": ["a"],
+        "optimal": "a"
+      },
+      {
+        "id": "combine",
+        "label": "Apply the operator",
+        "candidates": [
+          {
+            "id": "a",
+            "code": "if tok == '+':\n                stack.push(a + b)\n            elif tok == '-':\n                stack.push(a - b)\n            elif tok == '*':\n                stack.push(a * b)\n            else:\n                stack.push(int(a / b))",
+            "note": "Applies the actual operator on the token."
+          },
+          {
+            "id": "b",
+            "code": "stack.push(a + b)",
+            "note": "Always adds, regardless of what the operator actually is."
+          }
+        ],
+        "correct": ["a"],
+        "optimal": "a"
+      }
+    ],
+    "tests": [
+      { "args": [["2", "1", "+", "3", "*"]], "expect": 9 },
+      { "args": [["4", "13", "5", "/", "+"]], "expect": 6 },
+      { "args": [["10", "2", "-"]], "expect": 8 }
+    ],
+    "scaling": {
+      "generator": "import random\nrandom.seed(42)\ncount = max(1, n // 2)\nops_list = ['+', '-', '*']\ntokens = [str(random.randint(1, 9)), str(random.randint(1, 9))]\nfor i in range(count - 1):\n    tokens.append(random.choice(ops_list))\n    tokens.append(str(random.randint(1, 9)))\nargs = [tokens]",
+      "sizes": [50, 100, 200, 400, 800]
+    },
+    "par": { "time": "O(n)", "space": "O(n)" },
+    "hints": [
+      "Which operand did you see last — the left side of the operator, or the right?",
+      "Subtraction and division care about order; addition and multiplication don't.",
+      "The stack holds partial results — pop exactly two, combine them, push the answer back."
+    ],
+    "teaches": {
+      "title": "Order matters when the stack doesn't commute",
+      "body": "Push and pop are symmetric operations, but the numbers they carry aren't: for a - b and a / b, which one you popped first changes the answer. A stack gives you 'the two most recent values' — it's on you to remember which one arrived second."
+    }
+  }
+]

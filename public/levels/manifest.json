@@ -1,6 +1,8 @@
 {
   "version": 1,
   "packs": [
-    { "id": "hashmap", "title": "Memory", "file": "hashmap.json", "order": 1 }
+    { "id": "hashmap", "title": "Memory", "file": "hashmap.json", "order": 1 },
+    { "id": "stack", "title": "Stacks", "file": "stack.json", "order": 2 },
+    { "id": "heap", "title": "Heaps", "file": "heap.json", "order": 3 }
   ]
 }

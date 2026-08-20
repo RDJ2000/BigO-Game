@@ -50,27 +50,41 @@ src/
   python/                runtime.py (instrumented structures + operation counter)
                           harness.py (correctness tests + scaling runner)
   lib/                    classify.js (growth-curve fitting), template.js (slot substitution),
-                          levelSchema.js (level JSON schema)
+                          levelSchema.js (level JSON schema), categories.js (family -> display metadata)
   composables/            usePyodide, useLevel, useScoring
-  stores/                 session.js (current run), progress.js (stars/unlocks)
+  stores/                 session.js (current run), progress.js (stars/unlocks, per-category)
   components/             CodeCard, SlotChip, CandidateSheet, ResultPanel,
-                          ComplexityBadge, GrowthChart, HintLadder, CircuitReveal
+                          ComplexityBadge, GrowthChart, HintLadder, CircuitReveal, HomeDemo
   views/                  HomeView, LevelSelectView, LevelView
 scripts/                  gen-icons.mjs (regenerates public/icons/* from icon-source.svg via sharp)
 ```
 
+## Categories
+
+Levels are grouped for display by their `family` field, independent of which pack file they live in — so a category is a UI concept, not a file. Progression is per-category: the first level of every category is open from the start, and each later level needs the previous one (in that same category) to have at least one star. The home screen and `/levels#<family>` both read this grouping via `src/lib/categories.js`.
+
+| Family | Title | Levels |
+|---|---|---|
+| `hash` | Hash Maps | Two Sum, Contains Duplicate, Valid Anagram, Group Anagrams |
+| `window` | Sliding Window | Longest Substring Without Repeating Characters |
+| `stack` | Stacks | Valid Parentheses, Daily Temperatures, Evaluate Reverse Polish Notation |
+| `heap` | Heaps | Kth Largest Element in an Array, Last Stone Weight |
+
+Daily Temperatures deliberately mirrors the sliding-window level's amortization surprise, but with a stack: the resolve-loop looks O(n²), and a distractor that re-scans the stack on every pop actually *is* O(n²) — while the real amortized solution stays O(n) on the same adversarial input. Kth Largest Element pairs with Valid Anagram's bounded-space lesson: capping the heap at a fixed `k` turns a heap-of-everything's O(n log n) into O(n) time *and* O(1) space.
+
 ## Adding a level
 
-Levels are pure JSON — no code changes required. Add an entry to `public/levels/hashmap.json` (or a new pack file, registered in `public/levels/manifest.json`), matching the schema in `src/lib/levelSchema.js`. Each level needs:
+Levels are pure JSON — no code changes required. Add an entry to an existing pack file (or a new one, registered in `public/levels/manifest.json`), matching the schema in `src/lib/levelSchema.js`. Each level needs:
 
 - A `skeleton` with `{{slot_id}}` markers
-- One or more `slots`, each with `candidates` (code fragments). **Distractors should be correct-but-slow, not just wrong** — a candidate that fails outright teaches nothing about complexity.
+- One or more `slots`, each with `candidates` (code fragments). **Distractors should be correct-but-slow, not just wrong** — a candidate that fails outright teaches nothing about complexity. Verify this by hand: a distractor meant to be "correct" has to actually produce right answers on every test, not just look plausible — see the `heap-02` history for a case where two attempted "bugs" turned out to be algebraically identical to the correct answer.
 - `tests` for correctness gating
 - A `scaling.generator` (a Python snippet that builds `args` for a given `n`) — designed so the *optimal* solution never gets lucky early exits, or the growth curve will be noisy
 - `par.time` / `par.space`, using one of the canonical complexity strings from `src/lib/classify.js`
 - `hints` (revealed one at a time) and a `teaches` card (title + body) shown after the result
+- A `family` matching an entry in `src/lib/categories.js` (or a new one added there)
 
-The level loader validates every level against the schema and a few semantic rules (marker/slot consistency, canonical par strings) and fails loudly in dev if something's off.
+The level loader validates every level against the schema and a few semantic rules (marker/slot consistency, canonical par strings) and fails loudly in dev if something's off. After authoring, verify empirically in the browser — run the optimal candidates and confirm 3 stars at the intended par, then run each distractor and confirm it either fails correctness or classifies worse, exactly as designed.
 
 ## Running it locally
 
@@ -86,6 +100,6 @@ npm run build
 npm run preview
 ```
 
-## Current scope (v1)
+## Current scope
 
-One level pack (`hashmap`), five levels: Two Sum, Contains Duplicate, Valid Anagram, Group Anagrams, and Longest Substring Without Repeating Characters. Slot-filling only — no free-form code editing yet (editable code would bypass the instrumented structures the whole scoring model depends on). See `public/levels/hashmap.json` for the level content and `src/python/runtime.py` for the instrumented structures each level is built on.
+Three packs, ten levels, across four categories (see above). Slot-filling only — no free-form code editing yet (editable code would bypass the instrumented structures the whole scoring model depends on). See `public/levels/*.json` for the level content and `src/python/runtime.py` for the instrumented structures each level is built on.

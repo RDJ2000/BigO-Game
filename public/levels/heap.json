@@ -1,0 +1,103 @@
+[
+  {
+    "id": "heap-01",
+    "pack": "heap",
+    "title": "Kth Largest Element in an Array",
+    "family": "heap",
+    "difficulty": 2,
+    "order": 1,
+    "brief": "Return the kth largest element in the array (k = 1 means the largest).",
+    "constraints": ["1 <= k <= length of the array", "k is fixed and does not grow with the input"],
+    "skeleton": "def solve(nums, k):\n    heap = Heap()\n    for i in range(len(nums)):\n        n = nums.get(i)\n        {{maintain}}\n    while len(heap) > k:\n        heap.pop()\n    return heap.peek()",
+    "slots": [
+      {
+        "id": "maintain",
+        "label": "Keep the heap holding only the top candidates",
+        "candidates": [
+          {
+            "id": "a",
+            "code": "heap.push(n)\n        if len(heap) > k:\n            heap.pop()",
+            "note": "Never lets the heap hold more than k elements."
+          },
+          {
+            "id": "b",
+            "code": "heap.push(n)",
+            "note": "Pushes everything and leaves trimming for the very end."
+          }
+        ],
+        "correct": ["a", "b"],
+        "optimal": "a"
+      }
+    ],
+    "tests": [
+      { "args": [[3, 2, 1, 5, 6, 4], 2], "expect": 5 },
+      { "args": [[3, 2, 3, 1, 2, 4, 5, 5, 6], 4], "expect": 4 },
+      { "args": [[1], 1], "expect": 1 }
+    ],
+    "scaling": {
+      "generator": "import random\nrandom.seed(42)\nvals = random.sample(range(0, n * 100), n)\nargs = [vals, 3]",
+      "sizes": [50, 100, 200, 400, 800]
+    },
+    "par": { "time": "O(n)", "space": "O(1)" },
+    "hints": [
+      "You don't need to know the exact order of every other element — only whether it beats your current worst 'top k' candidate.",
+      "A heap that never grows past size k costs the same O(log k) per push, no matter how large the input gets.",
+      "What happens to the heap's size if you never pop until the very end?"
+    ],
+    "teaches": {
+      "title": "Bounding your working set",
+      "body": "Capping the heap at size k — instead of letting it grow to hold everything — turns each push into O(log k) work, a constant when k doesn't grow with n. The whole run becomes O(n) instead of O(n log n), and the heap itself never holds more than k elements: the same trick as bounding a hash map to the size of an alphabet, applied to time instead of space."
+    }
+  },
+  {
+    "id": "heap-02",
+    "pack": "heap",
+    "title": "Last Stone Weight",
+    "family": "heap",
+    "difficulty": 2,
+    "order": 2,
+    "brief": "Smash the two heaviest stones together until at most one remains. Return its weight (0 if none).",
+    "constraints": ["Stone weights are positive integers", "If two smashed stones are equal, both are destroyed"],
+    "skeleton": "def solve(stones):\n    heap = Heap()\n    for i in range(len(stones)):\n        heap.push(-stones.get(i))\n    while len(heap) > 1:\n        {{smash}}\n    return -heap.peek() if not heap.empty() else 0",
+    "slots": [
+      {
+        "id": "smash",
+        "label": "Smash the two heaviest stones",
+        "candidates": [
+          {
+            "id": "a",
+            "code": "a = -heap.pop()\n        b = -heap.pop()\n        if a != b:\n            heap.push(-(a - b))",
+            "note": "Un-negates back to real weights, and only the survivor goes back in."
+          },
+          {
+            "id": "b",
+            "code": "a = -heap.pop()\n        b = -heap.pop()\n        if a != b:\n            heap.push(-(a + b))",
+            "note": "Combines the full weight of both stones instead of the difference."
+          }
+        ],
+        "correct": ["a"],
+        "optimal": "a"
+      }
+    ],
+    "tests": [
+      { "args": [[2, 7, 4, 1, 8, 1]], "expect": 1 },
+      { "args": [[1]], "expect": 1 },
+      { "args": [[1, 3]], "expect": 2 },
+      { "args": [[]], "expect": 0 }
+    ],
+    "scaling": {
+      "generator": "import random\nrandom.seed(42)\nstones = [random.randint(1, n * 10) for _ in range(n)]\nargs = [stones]",
+      "sizes": [50, 100, 200, 400, 800]
+    },
+    "par": { "time": "O(n log n)", "space": "O(n)" },
+    "hints": [
+      "You always need the two heaviest stones — a max-heap gives you the largest in O(log n), not a full scan.",
+      "Our Heap is a min-heap. Negating values on the way in and out flips that around.",
+      "Two stones become at most one. How many times can that happen before the pile is gone?"
+    ],
+    "teaches": {
+      "title": "Simulating a max-heap",
+      "body": "A heap only promises fast access to the smallest element — negating every value on the way in and out flips that into fast access to the largest, without changing how the heap actually works. Each smash costs O(log n) to find the two heaviest and O(log n) to push the remainder back, and since the pile shrinks by at least one stone every round, the whole simulation finishes in O(n log n)."
+    }
+  }
+]
