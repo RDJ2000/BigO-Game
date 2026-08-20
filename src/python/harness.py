@@ -49,6 +49,26 @@ def run_tests(solve, tests):
     return {"passed": True}
 
 
+MAX_TRACE_EVENTS = 500
+
+
+def run_trace(solve, tests):
+    """Replays the first test case with tracing on, for the circuit-reveal
+    animation. Uses the smallest, most illustrative input rather than the
+    scaling sizes, so a player can watch every operation happen."""
+    t = tests[0]
+    Counter.reset()
+    Counter.trace_enabled = True
+    try:
+        args = deserialize(t["args"])
+        solve(*args)
+    except Exception:
+        return []
+    finally:
+        Counter.trace_enabled = False
+    return Counter.trace[:MAX_TRACE_EVENTS]
+
+
 def run_scaling(solve, generator_src, sizes):
     points = []
     for n in sizes:
@@ -84,4 +104,5 @@ def execute(source, tests_json, scaling_json):
         return json.dumps({"tests": test_result, "points": []})
 
     points = run_scaling(solve, scaling["generator"], scaling["sizes"])
-    return json.dumps({"tests": test_result, "points": points})
+    trace = run_trace(solve, tests)
+    return json.dumps({"tests": test_result, "points": points, "trace": trace})

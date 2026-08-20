@@ -158,7 +158,10 @@ function goBack() {
       {{ session.errorMessage }}
     </div>
 
-    <footer class="fixed inset-x-0 bottom-0 border-t border-border bg-bg p-4">
+    <footer
+      class="fixed inset-x-0 bottom-0 border-t border-border bg-bg px-4 pt-4"
+      style="padding-bottom: max(1rem, env(safe-area-inset-bottom))"
+    >
       <div class="mb-3 flex justify-center gap-6 text-xs text-text-dim">
         <span>Target: <span class="font-code text-text">{{ session.level.par.time }}</span> time</span>
         <span><span class="font-code text-text">{{ session.level.par.space }}</span> space</span>

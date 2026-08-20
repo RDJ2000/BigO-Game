@@ -1,6 +1,7 @@
 <script setup>
 import ComplexityBadge from './ComplexityBadge.vue'
 import GrowthChart from './GrowthChart.vue'
+import CircuitReveal from './CircuitReveal.vue'
 
 const props = defineProps({
   level: { type: Object, required: true },
@@ -17,7 +18,8 @@ function tone(meets) {
 
 <template>
   <div
-    class="fixed inset-x-0 bottom-0 z-50 max-h-[85vh] overflow-y-auto rounded-t-sheet border-t border-border bg-surface p-5 pb-8"
+    class="fixed inset-x-0 bottom-0 z-50 max-h-[85vh] overflow-y-auto rounded-t-sheet border-t border-border bg-surface p-5"
+    style="padding-bottom: max(2rem, env(safe-area-inset-bottom))"
     role="dialog"
     aria-label="Result"
   >
@@ -79,6 +81,10 @@ function tone(meets) {
 
       <div class="mb-5">
         <GrowthChart :points="result.points.map((p) => ({ n: p.n, value: p.ops }))" label="Operations by input size" />
+      </div>
+
+      <div v-if="result.trace && result.trace.length" class="mb-5">
+        <CircuitReveal :trace="result.trace" />
       </div>
 
       <div class="mb-5 rounded-card border border-border bg-bg p-4">
