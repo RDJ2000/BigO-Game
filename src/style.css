@@ -16,8 +16,8 @@
   --color-bad: #E8685D;
   --color-glass-border: transparent;
 
-  --font-code: ui-monospace, "JetBrains Mono", monospace;
-  --font-ui: system-ui, sans-serif;
+  --font-code: "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
+  --font-ui: "Inter", system-ui, -apple-system, sans-serif;
 
   --radius-card: 10px;
   --radius-chip: 7px;
@@ -87,6 +87,9 @@
     font-family: var(--font-ui);
     font-size: 15px;
     line-height: 1.5;
+    letter-spacing: -0.006em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior: none;
   }
@@ -134,6 +137,14 @@
   }
   .btn-primary:active {
     transform: scale(0.98);
+  }
+
+  /* Soft tinted icon badge — a circle/chip whose background is a low-alpha
+     wash of its own icon color, used for feature icons, step numbers, and
+     category glyphs so they read as a designed element, not bare colored
+     text. Color is set inline per-instance (accent, or a category color). */
+  .icon-badge {
+    background-color: color-mix(in srgb, currentcolor 16%, transparent);
   }
 
   /* Native range inputs render a thin track by default, well under the

@@ -70,20 +70,24 @@ function catColor(cat) {
 
       <div v-else class="flex flex-col gap-8 md:gap-10">
         <section v-for="cat in categories" :key="cat.family" :id="cat.family">
-          <div class="mb-3 flex items-baseline justify-between">
-            <div>
-              <h2 class="flex items-center gap-2 text-base font-semibold text-text md:text-lg">
-                <span :style="{ color: catColor(cat) }" aria-hidden="true">{{ cat.glyph }}</span>
-                {{ cat.title }}
-              </h2>
-              <p class="text-xs text-text-dim">{{ cat.blurb }}</p>
+          <div class="mb-4 flex items-center justify-between gap-3">
+            <div class="flex min-w-0 items-center gap-3">
+              <span
+                class="icon-badge flex h-10 w-10 shrink-0 items-center justify-center rounded-chip text-lg font-semibold"
+                :style="{ color: catColor(cat) }"
+                aria-hidden="true"
+              >{{ cat.glyph }}</span>
+              <div class="min-w-0">
+                <h2 class="truncate text-lg font-semibold tracking-tight text-text md:text-xl">{{ cat.title }}</h2>
+                <p class="truncate text-sm text-text-dim">{{ cat.blurb }}</p>
+              </div>
             </div>
             <p class="shrink-0 font-code text-xs text-text-dim">
               {{ progress.starsForLevels(cat.levels) }} / {{ cat.levels.length * 3 }}★
             </p>
           </div>
 
-          <div class="mb-3 h-1 overflow-hidden rounded-full bg-surface" role="presentation">
+          <div class="mb-4 h-1.5 overflow-hidden rounded-full bg-surface" role="presentation">
             <div
               class="h-full rounded-full transition-[width] duration-300"
               :style="{ width: `${categoryProgressPct(cat)}%`, backgroundColor: catColor(cat) }"
@@ -94,25 +98,25 @@ function catColor(cat) {
             <li v-for="level in cat.levels" :key="level.id">
               <button
                 type="button"
-                class="flex min-h-11 w-full items-center justify-between gap-3 rounded-card border-y border-r border-l-[3px] border-border bg-surface p-4 text-left transition-colors disabled:opacity-40 md:h-full md:hover:border-y-accent md:hover:border-r-accent"
+                class="flex min-h-11 w-full items-center justify-between gap-3 rounded-card border-y border-r border-l-[3px] border-border bg-surface p-5 text-left transition-all disabled:opacity-40 md:h-full md:hover:-translate-y-0.5 md:hover:border-y-accent md:hover:border-r-accent md:hover:shadow-[var(--shadow-elevated)]"
                 :style="{ borderLeftColor: progress.isUnlocked(level, cat.levels) ? catColor(cat) : undefined }"
                 :disabled="!progress.isUnlocked(level, cat.levels)"
                 @click="openLevel(level, progress.isUnlocked(level, cat.levels))"
               >
                 <div class="min-w-0">
-                  <p class="truncate text-sm font-medium text-text">{{ level.title }}</p>
-                  <p class="truncate text-xs text-text-dim">{{ level.brief }}</p>
-                  <div class="mt-1.5 flex gap-1" :aria-label="`Difficulty ${level.difficulty} of 3`">
+                  <p class="truncate text-base font-semibold text-text">{{ level.title }}</p>
+                  <p class="mt-1 truncate text-sm leading-6 text-text-dim">{{ level.brief }}</p>
+                  <div class="mt-2.5 flex gap-1" :aria-label="`Difficulty ${level.difficulty} of 3`">
                     <span
                       v-for="d in 3"
                       :key="d"
-                      class="h-1.5 w-1.5 rounded-full"
+                      class="h-1.5 w-4 rounded-full"
                       :class="d <= level.difficulty ? '' : 'bg-border'"
                       :style="d <= level.difficulty ? { backgroundColor: catColor(cat) } : undefined"
                     />
                   </div>
                 </div>
-                <span class="shrink-0 font-code text-sm text-accent" aria-hidden="true">
+                <span class="shrink-0 font-code text-base text-accent" aria-hidden="true">
                   <template v-if="progress.isUnlocked(level, cat.levels)">
                     <span v-for="s in 3" :key="s" :class="s <= progress.starsFor(level.id) ? '' : 'text-border'">★</span>
                   </template>

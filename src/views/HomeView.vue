@@ -36,18 +36,22 @@ onMounted(async () => {
 
 const FEATURES = [
   {
+    glyph: '▶',
     title: 'Real CPython, not a mock',
     body: 'Every submission runs in Pyodide, a real Python interpreter compiled to WebAssembly — not a pattern-matcher pretending to grade your code.',
   },
   {
+    glyph: '✓',
     title: 'Correctness gates the score',
     body: 'Fast-but-wrong scores zero. You only get graded on complexity once your solution actually passes.',
   },
   {
+    glyph: '∿',
     title: 'The growth curve, not a grade',
     body: 'Operation counts are fitted to a real curve — O(n), O(n²), O(log n) — least-squares, same math a profiler would use.',
   },
   {
+    glyph: '⊞',
     title: 'Watch it run',
     body: 'Every result replays as real memory — array cells, hashmap rows, a stack growing and shrinking — updating live as playback steps through the actual operations your code performed.',
   },
@@ -98,27 +102,31 @@ const FEATURES = [
 
       <!-- How it works -->
       <section class="mb-10 md:mb-16">
-        <p class="mb-4 text-center text-xs tracking-wide text-text-dim uppercase">How it works</p>
-        <ol class="mx-auto flex max-w-md flex-col gap-4 md:max-w-none md:flex-row md:gap-6">
-          <li class="flex gap-3 md:flex-1 md:flex-col md:gap-2">
-            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border font-code text-xs text-accent">1</span>
-            <p class="text-sm text-text-dim"><span class="text-text">Fill the blanks</span> in a real Python skeleton by tapping a slot and picking from a bottom sheet.</p>
+        <p class="mb-5 text-center text-xs font-medium tracking-wide text-text-dim uppercase">How it works</p>
+        <ol class="mx-auto flex max-w-md flex-col gap-5 md:max-w-none md:flex-row md:gap-6">
+          <li class="flex gap-4 md:flex-1 md:flex-col md:gap-3">
+            <span class="icon-badge flex h-9 w-9 shrink-0 items-center justify-center rounded-chip font-code text-sm font-semibold text-accent">1</span>
+            <p class="text-sm leading-6 text-text-dim"><span class="font-medium text-text">Fill the blanks</span> in a real Python skeleton by tapping a slot and picking from a bottom sheet.</p>
           </li>
-          <li class="flex gap-3 md:flex-1 md:flex-col md:gap-2">
-            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border font-code text-xs text-accent">2</span>
-            <p class="text-sm text-text-dim"><span class="text-text">Hit Run.</span> Your code executes for real, against tests, then again at five input sizes.</p>
+          <li class="flex gap-4 md:flex-1 md:flex-col md:gap-3">
+            <span class="icon-badge flex h-9 w-9 shrink-0 items-center justify-center rounded-chip font-code text-sm font-semibold text-accent">2</span>
+            <p class="text-sm leading-6 text-text-dim"><span class="font-medium text-text">Hit Run.</span> Your code executes for real, against tests, then again at five input sizes.</p>
           </li>
-          <li class="flex gap-3 md:flex-1 md:flex-col md:gap-2">
-            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border font-code text-xs text-accent">3</span>
-            <p class="text-sm text-text-dim"><span class="text-text">See the curve.</span> Operation counts, a growth chart, and a replay of exactly what ran — then the lesson.</p>
+          <li class="flex gap-4 md:flex-1 md:flex-col md:gap-3">
+            <span class="icon-badge flex h-9 w-9 shrink-0 items-center justify-center rounded-chip font-code text-sm font-semibold text-accent">3</span>
+            <p class="text-sm leading-6 text-text-dim"><span class="font-medium text-text">See the curve.</span> Operation counts, a growth chart, and a replay of exactly what ran — then the lesson.</p>
           </li>
         </ol>
       </section>
 
       <!-- Features -->
       <section class="mb-10 grid grid-cols-1 gap-3 sm:grid-cols-2 md:mb-16 lg:grid-cols-4">
-        <div v-for="f in FEATURES" :key="f.title" class="rounded-card border border-border bg-surface p-4">
-          <p class="mb-1 text-sm font-semibold text-text">{{ f.title }}</p>
+        <div v-for="f in FEATURES" :key="f.title" class="rounded-card border border-border bg-surface p-5">
+          <span
+            class="icon-badge mb-3 flex h-9 w-9 items-center justify-center rounded-chip text-base text-accent"
+            aria-hidden="true"
+          >{{ f.glyph }}</span>
+          <p class="mb-1.5 text-base font-semibold text-text">{{ f.title }}</p>
           <p class="text-sm leading-6 text-text-dim">{{ f.body }}</p>
         </div>
       </section>
@@ -131,14 +139,18 @@ const FEATURES = [
             v-for="cat in categories"
             :key="cat.family"
             :to="`/levels#${cat.family}`"
-            class="flex min-h-11 items-center gap-3 rounded-card border-y border-r border-l-[3px] border-border bg-surface p-4 transition-colors md:hover:border-y-accent md:hover:border-r-accent"
+            class="flex min-h-11 items-center gap-3 rounded-card border-y border-r border-l-[3px] border-border bg-surface p-4 transition-all md:hover:-translate-y-0.5 md:hover:border-y-accent md:hover:border-r-accent md:hover:shadow-[var(--shadow-elevated)]"
             :style="{ borderLeftColor: catColor(cat) }"
           >
-            <span class="text-lg" :style="{ color: catColor(cat) }" aria-hidden="true">{{ cat.glyph }}</span>
+            <span
+              class="icon-badge flex h-10 w-10 shrink-0 items-center justify-center rounded-chip text-lg font-semibold"
+              :style="{ color: catColor(cat) }"
+              aria-hidden="true"
+            >{{ cat.glyph }}</span>
             <span class="min-w-0 flex-1">
-              <span class="block text-sm font-medium text-text">{{ cat.title }}</span>
-              <span class="block truncate text-xs text-text-dim">{{ cat.blurb }}</span>
-              <span class="mt-1.5 block h-1 overflow-hidden rounded-full bg-bg">
+              <span class="block truncate text-base font-semibold text-text">{{ cat.title }}</span>
+              <span class="block truncate text-sm text-text-dim">{{ cat.blurb }}</span>
+              <span class="mt-2 block h-1.5 overflow-hidden rounded-full bg-bg">
                 <span
                   class="block h-full rounded-full"
                   :style="{
